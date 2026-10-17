@@ -1,0 +1,54 @@
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="180dp"
+    android:height="180dp"
+    android:viewportWidth="180"
+    android:viewportHeight="180">
+  <group
+      android:scaleX="1.593"
+      android:scaleY="1.636">
+    <clip-path
+        android:pathData="M0,0h112.5v109.5h-112.5z"/>
+    <path
+        android:pathData="M-0.31,-3.04h112.81v112.81h-112.81z">
+      <aapt:attr name="android:fillColor">
+        <gradient
+            android:startX="28.56"
+            android:startY="-3.04"
+            android:endX="82.21"
+            android:endY="109.78"
+            android:type="linear">
+          <item android:offset="0" android:color="#FFBA3DE9"/>
+          <item android:offset="1" android:color="#FF542AB2"/>
+        </gradient>
+      </aapt:attr>
+    </path>
+    <group>
+      <clip-path
+          android:pathData="M24.09,10.45C26.87,3.24 34.98,-0.36 42.19,2.42L73.58,14.53C73.85,14.63 74.14,14.69 74.43,14.69C75.4,14.7 76.27,14.14 76.67,13.26L90.64,-17.68C93.82,-24.72 102.11,-27.86 109.16,-24.68L124.49,-17.76C131.34,-14.66 134.53,-6.71 131.71,0.26L118.86,31.98L89.3,108.65C86.52,115.86 78.41,119.46 71.2,116.67L7.6,92.15C0.38,89.37 -3.21,81.27 -0.43,74.05L24.09,10.45Z"/>
+      <path
+          android:pathData="M118.86,31.98L89.3,108.65C86.52,115.86 78.41,119.46 71.2,116.67L7.6,92.15C0.38,89.37 -3.21,81.27 -0.43,74.05L24.09,10.45C26.87,3.24 34.98,-0.36 42.19,2.42L73.58,14.53C73.85,14.63 74.14,14.69 74.43,14.69C75.4,14.7 76.27,14.14 76.67,13.26L90.64,-17.68C93.82,-24.72 102.11,-27.86 109.16,-24.68L124.49,-17.76C131.34,-14.66 134.53,-6.71 131.71,0.26L118.86,31.98Z"
+          android:strokeWidth="20"
+          android:fillColor="#00000000"
+          android:strokeColor="#794AE4"/>
+    </group>
+    <path
+        android:pathData="M53.93,34.84L72.51,42.1A6,6 75.33,0 1,75.91 49.88L68.65,68.46A6,6 47.77,0 1,60.88 71.86L42.3,64.6A6,6 53.91,0 1,38.89 56.83L46.16,38.25A6,6 122.7,0 1,53.93 34.84z"
+        android:fillColor="#BB3EEA"/>
+  </group>
+</vector>
