@@ -1,0 +1,33 @@
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="252dp"
+    android:height="253dp"
+    android:viewportWidth="252"
+    android:viewportHeight="253">
+  <path
+      android:pathData="M173.97,181.79C188.05,191.34 197.91,204.29 197.91,221.54V252.36H239V221.54C239,199.15 202.33,185.9 173.97,181.79Z"
+      android:fillColor="#ffffff"/>
+  <path
+      android:pathData="M156.82,170.18C179.52,170.18 197.91,151.79 197.91,129.09C197.91,106.39 179.52,88 156.82,88C151.99,88 147.47,89.03 143.15,90.47C151.68,101.05 156.82,114.5 156.82,129.09C156.82,143.68 151.68,157.13 143.15,167.72C147.47,169.15 151.99,170.18 156.82,170.18Z"
+      android:fillColor="#ffffff"/>
+  <path
+      android:pathData="M95.18,170.18C117.88,170.18 136.27,151.79 136.27,129.09C136.27,106.39 117.88,88 95.18,88C72.48,88 54.09,106.39 54.09,129.09C54.09,151.79 72.48,170.18 95.18,170.18ZM95.18,108.54C106.48,108.54 115.73,117.79 115.73,129.09C115.73,140.39 106.48,149.64 95.18,149.64C83.88,149.64 74.64,140.39 74.64,129.09C74.64,117.79 83.88,108.54 95.18,108.54Z"
+      android:fillColor="#ffffff"/>
+  <path
+      android:pathData="M95.18,180.46C67.75,180.46 13,194.22 13,221.54V252.36H177.36V221.54C177.36,194.22 122.61,180.46 95.18,180.46ZM156.82,231.82H33.55V221.65C35.6,214.25 67.45,201 95.18,201C122.92,201 154.76,214.25 156.82,221.54V231.82Z"
+      android:fillColor="#ffffff"/>
+</vector>

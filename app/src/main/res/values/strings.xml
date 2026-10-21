@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">Night Rider</string>
+    <string name="night_rider">Night Rider</string>
+    <string name="home">Home</string>
+    <string name="explore">Explore</string>
+    <string name="rides">Rides</string>
+    <string name="community">Community</string>
+    <string name="profile">Profile</string>
 </resources>

@@ -4,10 +4,28 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import org.rider.night.ui.theme.contants.CyberCyan
+import org.rider.night.ui.theme.contants.ElectricCyan
+import org.rider.night.ui.theme.contants.GraphiteSlate
+import org.rider.night.ui.theme.contants.GunmetalCharcoal
+import org.rider.night.ui.theme.contants.IceWhite
+import org.rider.night.ui.theme.contants.MidnightSlate
+import org.rider.night.ui.theme.contants.ObsidianBlack
+import org.rider.night.ui.theme.contants.SteelGray
+import org.rider.night.ui.theme.contants.Typography
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Blue100,
-    background = Black800
+    primary = CyberCyan,
+    secondary = IceWhite,
+    tertiary = SteelGray,
+
+    primaryContainer = ElectricCyan,
+    secondaryContainer = MidnightSlate,
+    tertiaryContainer = GunmetalCharcoal,
+
+    onTertiaryContainer = GraphiteSlate,
+
+    background = ObsidianBlack
 )
 
 //private val LightColorScheme = lightColorScheme(
