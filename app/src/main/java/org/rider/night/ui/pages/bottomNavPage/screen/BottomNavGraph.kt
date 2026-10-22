@@ -1,6 +1,9 @@
 package org.rider.night.ui.pages.bottomNavPage.screen
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
@@ -17,7 +20,11 @@ import org.rider.night.ui.pages.bottomNavPage.component.HomeTabComponent
 import org.rider.night.ui.theme.NightRiderTheme
 
 @Composable
-fun BottomNavGraph(modifier: Modifier = Modifier, bottomNavUiState: BottomNavUiState) {
+fun ColumnScope.BottomNavGraph(
+    modifier: Modifier = Modifier,
+    bottomNavUiState: BottomNavUiState,
+    handleOpenTab: (TabType) -> Unit = {}
+) {
     val isBottomNavGraphResolving = (bottomNavUiState is BottomNavUiState.Loading)
     if (isBottomNavGraphResolving) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -29,6 +36,12 @@ fun BottomNavGraph(modifier: Modifier = Modifier, bottomNavUiState: BottomNavUiS
         return
     }
     val activeTab = (bottomNavUiState as? BottomNavUiState.Success)?.activeTabType
+
+    /* Back handler for maintaining 2-size stack: [HOME, <Any-Tab>] */
+    BackHandler(enabled = activeTab != TabType.HOME) {
+        handleOpenTab(TabType.HOME)
+    }
+
     when (activeTab) {
         TabType.HOME -> {
             HomeTabComponent(modifier = modifier)
@@ -43,11 +56,13 @@ fun BottomNavGraph(modifier: Modifier = Modifier, bottomNavUiState: BottomNavUiS
 @Composable
 fun BottomNavGraphPreview() {
     NightRiderTheme() {
-        BottomNavGraph(
-            bottomNavUiState = BottomNavUiState.Success(
-                TabType.HOME,
-                BottomNavUiState.Success.ActionBarUiState(fallbackDescriptionResId = R.string.community)
+        Column {
+            BottomNavGraph(
+                bottomNavUiState = BottomNavUiState.Success(
+                    TabType.HOME,
+                    BottomNavUiState.Success.ActionBarUiState(fallbackDescriptionResId = R.string.community)
+                )
             )
-        )
+        }
     }
 }

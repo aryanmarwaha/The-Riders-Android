@@ -65,16 +65,23 @@ fun BottomNavPage(onCommand: () -> Unit, navController: NavController) {
                     ?: return@LogoActionBar
                 val isNotificationBadgeShown = successState.isNotificationBadgeShown
                 ActionableIcon(
-                    icon = R.drawable.ic_bell_filled,
-                    tint = MaterialTheme.colorScheme.secondary,
+                    modifier = innerModifier.size(44.dp),
                     shape = RoundedCornerShape(50),
                     contentPadding = 10.dp,
-                    isBadgeShown = isNotificationBadgeShown,
-                    modifier = innerModifier.size(44.dp)
+                    tint = MaterialTheme.colorScheme.secondary,
+                    icon = R.drawable.ic_bell_filled,
+                    isBadgeShown = isNotificationBadgeShown
                 ) { }
             })
 
-        BottomNavGraph(modifier = Modifier.weight(1f), bottomNavUiState = bottomNavUiState)
+        BottomNavGraph(
+            modifier = Modifier
+                .fillMaxSize()
+                .weight(1f), bottomNavUiState = bottomNavUiState,
+            handleOpenTab = { tabType ->
+                viewModel.handleAction(BottomNavViewModel.UiAction.OpenTab(tabType))
+            })
+
         BottomNavBar(
             bottomNavUiState = bottomNavUiState,
             modifier = Modifier

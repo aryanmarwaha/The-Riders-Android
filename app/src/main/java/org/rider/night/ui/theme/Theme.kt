@@ -9,9 +9,12 @@ import org.rider.night.ui.theme.contants.ElectricCyan
 import org.rider.night.ui.theme.contants.GraphiteSlate
 import org.rider.night.ui.theme.contants.GunmetalCharcoal
 import org.rider.night.ui.theme.contants.IceWhite
+import org.rider.night.ui.theme.contants.KuroiBlack
 import org.rider.night.ui.theme.contants.MidnightSlate
 import org.rider.night.ui.theme.contants.ObsidianBlack
+import org.rider.night.ui.theme.contants.SkyBlue
 import org.rider.night.ui.theme.contants.SteelGray
+import org.rider.night.ui.theme.contants.Teal
 import org.rider.night.ui.theme.contants.Typography
 
 private val DarkColorScheme = darkColorScheme(
@@ -19,13 +22,19 @@ private val DarkColorScheme = darkColorScheme(
     secondary = IceWhite,
     tertiary = SteelGray,
 
+    onPrimary = ObsidianBlack,
+
     primaryContainer = ElectricCyan,
     secondaryContainer = MidnightSlate,
     tertiaryContainer = GunmetalCharcoal,
 
+    onPrimaryContainer = SkyBlue,
+    onSecondaryContainer = Teal,
     onTertiaryContainer = GraphiteSlate,
 
-    background = ObsidianBlack
+    background = ObsidianBlack,
+
+    surfaceContainer = KuroiBlack
 )
 
 //private val LightColorScheme = lightColorScheme(

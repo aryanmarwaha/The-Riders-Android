@@ -137,7 +137,7 @@ fun HomeTabShimmer(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    CardBackground,
+                    MaterialTheme.colorScheme.tertiaryContainer,
                     RoundedCornerShape(18.dp),
                 )
                 .padding(18.dp),
@@ -166,45 +166,12 @@ fun HomeTabShimmer(modifier: Modifier = Modifier) {
     }
 }
 
-private val CardBackground = Color(0xFF15191F)
-
-@Composable
-private fun ActionCardShimmer(
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .height(150.dp)
-            .background(CardBackground, RoundedCornerShape(22.dp))
-            .padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Bone(
-            Modifier.size(42.dp),
-            shape = RoundedCornerShape(12.dp),
-        )
-
-        Spacer(Modifier.height(2.dp))
-
-        Bone(
-            Modifier
-                .fillMaxWidth(0.85f)
-                .height(18.dp)
-        )
-        Bone(
-            Modifier
-                .fillMaxWidth(0.65f)
-                .height(12.dp)
-        )
-    }
-}
-
 @Composable
 private fun FeaturedRideShimmer() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(CardBackground, RoundedCornerShape(26.dp))
+            .background(MaterialTheme.colorScheme.tertiaryContainer, RoundedCornerShape(26.dp))
             .padding(16.dp),
     ) {
         // Ride image placeholder
@@ -306,7 +273,7 @@ private fun RouteCardShimmer(
     Row(
         modifier = modifier
             .height(112.dp)
-            .background(CardBackground, RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.tertiaryContainer, RoundedCornerShape(20.dp))
             .padding(10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

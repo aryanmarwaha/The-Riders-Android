@@ -33,7 +33,9 @@ fun ActionableIcon(
     contentPadding: Dp = 4.dp,
     tint: Color? = null,
     @DrawableRes icon: Int,
+    backgroundColor: Color = MaterialTheme.colorScheme.tertiaryContainer,
     isBadgeShown: Boolean = false,
+    borderStrokeWidth: Dp = 1.dp,
     isHighLightBorderShown: Boolean = false,
     onClick: () -> Unit
 ) {
@@ -43,13 +45,17 @@ fun ActionableIcon(
         contentDescription = null,
         modifier = modifier
             .clip(shape)
-            .background(MaterialTheme.colorScheme.tertiaryContainer)
-            .border(
-                width = 1.dp, color = if (isHighLightBorderShown) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onTertiaryContainer
-                }, shape = shape
+            .background(backgroundColor)
+            .then(
+                if (borderStrokeWidth > 0.dp) {
+                    Modifier.border(
+                        width = 1.dp, color = if (isHighLightBorderShown) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onTertiaryContainer
+                        }, shape = shape
+                    )
+                } else Modifier
             )
             .padding(contentPadding)
             .clickable {
@@ -79,9 +85,9 @@ fun ActionableIcon(
 fun ActionableIconPreview() {
     NightRiderTheme() {
         ActionableIcon(
-            icon = R.drawable.ic_bell_filled,
             tint = MaterialTheme.colorScheme.secondary,
-            onClick = {})
+            icon = R.drawable.ic_bell_filled
+        ) {}
     }
 }
 
@@ -90,10 +96,10 @@ fun ActionableIconPreview() {
 fun ActionableIconPreview2() {
     NightRiderTheme() {
         ActionableIcon(
-            icon = R.drawable.ic_bell_filled,
             tint = MaterialTheme.colorScheme.secondary,
-            isBadgeShown = true,
-            onClick = {})
+            icon = R.drawable.ic_bell_filled,
+            isBadgeShown = true
+        ) {}
     }
 }
 
@@ -102,9 +108,9 @@ fun ActionableIconPreview2() {
 fun ActionableIconPreview3() {
     NightRiderTheme() {
         ActionableIcon(
-            icon = R.drawable.ic_bell_filled,
             tint = MaterialTheme.colorScheme.secondary,
-            isHighLightBorderShown = true,
-            onClick = {})
+            icon = R.drawable.ic_bell_filled,
+            isHighLightBorderShown = true
+        ) {}
     }
 }

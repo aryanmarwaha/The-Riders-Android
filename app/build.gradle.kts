@@ -54,6 +54,7 @@ kotlin {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.kotlinx.serialization.json)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.core.splashscreen)
 
@@ -71,8 +72,9 @@ dependencies {
     implementation(libs.hilt.viewmodel.compose)
     ksp(libs.hilt.android.compiler)
 
-    // Kotlinx Serializer
-    implementation(libs.kotlinx.serialization.json)
+    // Coil
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

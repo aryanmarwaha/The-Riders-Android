@@ -120,10 +120,10 @@ private fun LogoActionBarPreview3() {
             ),
             endActionableIcon = { innerModifier ->
                 ActionableIcon(
-                    icon = R.drawable.ic_bell_filled,
-                    tint = MaterialTheme.colorScheme.secondary,
+                    modifier = innerModifier,
                     shape = RoundedCornerShape(0.5f),
-                    modifier = innerModifier
+                    tint = MaterialTheme.colorScheme.secondary,
+                    icon = R.drawable.ic_bell_filled
                 ) { }
             })
     }

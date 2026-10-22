@@ -6,4 +6,12 @@
     <string name="rides">Rides</string>
     <string name="community">Community</string>
     <string name="profile">Profile</string>
+    <string name="own_the_night">Own the night.</string>
+    <string name="good_morning_x">Good morning, %s</string>
+    <string name="good_afternoon_x">Good afternoon, %s</string>
+    <string name="good_evening_x">Good evening, %s</string>
+    <string name="create_a_ride">Create a ride</string>
+    <string name="lead_the_way">Lead the way</string>
+    <string name="explore_routes">Explore routes</string>
+    <string name="find_your_next_road">Find your next road</string>
 </resources>
