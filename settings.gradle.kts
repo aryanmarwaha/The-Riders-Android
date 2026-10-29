@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Night Rider Android"
+rootProject.name = "The Riders Android"
 include(":app")
  

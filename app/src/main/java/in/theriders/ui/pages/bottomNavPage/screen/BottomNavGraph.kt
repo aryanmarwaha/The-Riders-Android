@@ -1,0 +1,68 @@
+package `in`.theriders.ui.pages.bottomNavPage.screen
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import `in`.theriders.R
+import `in`.theriders.ui.pages.bottomNavPage.BottomNavUiState
+import `in`.theriders.ui.pages.bottomNavPage.TabType
+import `in`.theriders.ui.pages.bottomNavPage.component.HomeTabComponent
+import `in`.theriders.ui.theme.TheRidersTheme
+
+@Composable
+fun ColumnScope.BottomNavGraph(
+    modifier: Modifier = Modifier,
+    bottomNavUiState: BottomNavUiState,
+    handleOpenTab: (TabType) -> Unit = {}
+) {
+    val isBottomNavGraphResolving = (bottomNavUiState is BottomNavUiState.Loading)
+    if (isBottomNavGraphResolving) {
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(
+                modifier = modifier.size(32.dp),
+                color = MaterialTheme.colorScheme.secondary
+            )
+        }
+        return
+    }
+    val activeTab = (bottomNavUiState as? BottomNavUiState.Success)?.activeTabType
+
+    /* Back handler for maintaining 2-size stack: [HOME, <Any-Tab>] */
+    BackHandler(enabled = activeTab != TabType.HOME) {
+        handleOpenTab(TabType.HOME)
+    }
+
+    when (activeTab) {
+        TabType.HOME -> {
+            HomeTabComponent(modifier = modifier)
+        }
+
+        else -> {}
+    }
+}
+
+
+@Preview
+@Composable
+fun BottomNavGraphPreview() {
+    TheRidersTheme() {
+        Column {
+            BottomNavGraph(
+                bottomNavUiState = BottomNavUiState.Success(
+                    TabType.HOME,
+                    BottomNavUiState.Success.ActionBarUiState(fallbackDescriptionResId = R.string.community)
+                )
+            )
+        }
+    }
+}

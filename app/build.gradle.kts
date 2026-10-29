@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-    namespace = "org.rider.night"
+    namespace = "in.theriders"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -18,7 +18,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "org.rider.night"
+        applicationId = "in.theriders"
         minSdk = 29
         targetSdk = 36
         versionCode = 1
