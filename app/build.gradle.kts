@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-    namespace = "in.theriders"
+    namespace = "com.theriders"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -52,6 +52,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":domain"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.kotlinx.serialization.json)

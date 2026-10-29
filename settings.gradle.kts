@@ -23,5 +23,6 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "The Riders Android"
+include(":data")
+include(":domain")
 include(":app")
- 
