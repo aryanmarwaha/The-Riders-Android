@@ -1,0 +1,29 @@
+{
+    "project_info": {
+        "project_number": "1001603642438",
+        "project_id": "the-riders-bfc27",
+        "storage_bucket": "the-riders-bfc27.firebasestorage.app"
+    },
+    "client": [
+        {
+            "client_info": {
+                "mobilesdk_app_id": "1:1001603642438:android:2d3cd412afba20ed960647",
+                "android_client_info": {
+                    "package_name": "in.theriders"
+                }
+            },
+            "oauth_client": [],
+            "api_key": [
+                {
+                    "current_key": "AIzaSyBElKmF3emLdJIrU2rn1fQ8yySC4VJx9Gs"
+                }
+            ],
+            "services": {
+                "appinvite_service": {
+                    "other_platform_oauth_client": []
+                }
+            }
+        }
+    ],
+    "configuration_version": "1"
+}
