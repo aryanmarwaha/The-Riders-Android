@@ -39,7 +39,7 @@ class LoginReducer @Inject constructor() :
     private fun reduceIntent(state: LoginState, intent: LoginIntent): LoginReduction =
         when (intent) {
             is LoginIntent.SelectIdentifierType ->
-                if (state.identifier.isLoading) state.asReduction()
+                if (state.identifier.isLoading || intent.type !in state.identifier.availableTypes) state.asReduction()
                 else state.copy(
                     identifier = state.identifier.copy(
                         selectedType = intent.type,
@@ -264,6 +264,23 @@ class LoginReducer @Inject constructor() :
                     )
                 ),
             )
+
+            is LoginResult.FeatureTogglesLoaded -> {
+                val available = buildList {
+                    add(IdentifierType.EMAIL)
+                    if (result.phoneLoginEnabled) add(IdentifierType.PHONE)
+                }
+                val id = state.identifier
+                val selected =
+                    if (id.selectedType in available) id.selectedType else IdentifierType.EMAIL
+                state.copy(
+                    identifier = id.copy(
+                        availableTypes = available,
+                        selectedType = selected,
+                        error = if (selected == id.selectedType) id.error else null,
+                    )
+                ).asReduction()
+            }
 
             LoginResult.GuestModeSaved -> LoginReduction(
                 state,

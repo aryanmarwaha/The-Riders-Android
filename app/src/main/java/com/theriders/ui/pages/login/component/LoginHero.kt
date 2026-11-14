@@ -61,6 +61,8 @@ import com.theriders.ui.theme.contants.NightIndigo
 import com.theriders.ui.theme.contants.RoyalViolet
 import com.theriders.ui.theme.contants.SteelGray
 import com.theriders.ui.theme.contants.fontFamily
+import com.theriders.ui.preview.PreviewSamples
+import androidx.compose.foundation.layout.Arrangement
 
 /** Purple hero at the top of the identifier screen: brand bar, Skip, and the three map pins. */
 @Composable
@@ -318,5 +320,19 @@ private fun GlowRing(modifier: Modifier = Modifier) {
 private fun LoginHeroPreview() {
     TheRidersTheme {
         Box(Modifier.fillMaxSize()) { LoginHero(modifier = Modifier.height(200.dp)) }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = PreviewSamples.BACKGROUND, widthDp = 390)
+@Composable
+private fun LoginTopBarPreview() {
+    TheRidersTheme {
+        Column(
+            Modifier.padding(vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            LoginTopBar(onSkip = {}, skipEnabled = true)
+            LoginTopBar(onSkip = {}, skipEnabled = false)
+        }
     }
 }

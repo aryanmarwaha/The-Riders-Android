@@ -17,9 +17,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.theriders.graph.Routes
 import com.theriders.R
 import com.theriders.ui.component.bars.BottomNavBar
 import com.theriders.ui.component.bars.LogoActionBar
@@ -45,7 +47,12 @@ sealed interface BottomNavUiState {
 enum class TabType { HOME, EXPLORE, RIDES, COMMUNITY, MY_PROFILE }
 
 @Composable
-fun BottomNavPage(onCommand: () -> Unit, navController: NavController) {
+fun BottomNavPage(
+    onCommand: () -> Unit,
+    navController: NavController,
+    /** This destination's SavedStateHandle: screens opened from here post results into it (e.g. ride created). */
+    homeResults: SavedStateHandle? = null,
+) {
     val viewModel: BottomNavViewModel = hiltViewModel<BottomNavViewModel.Impl>()
     val bottomNavUiState by viewModel.bottomNavUiState.collectAsStateWithLifecycle()
     SystemBarsTheme()
@@ -80,7 +87,15 @@ fun BottomNavPage(onCommand: () -> Unit, navController: NavController) {
                 .weight(1f), bottomNavUiState = bottomNavUiState,
             handleOpenTab = { tabType ->
                 viewModel.handleAction(BottomNavViewModel.UiAction.OpenTab(tabType))
-            })
+            },
+            onOpenLogin = { navController.navigate(Routes.Login) { launchSingleTop = true } },
+            onOpenCreateRide = {
+                navController.navigate(Routes.CreateRide()) {
+                    launchSingleTop = true
+                }
+            },
+            homeResults = homeResults,
+        )
 
         BottomNavBar(
             bottomNavUiState = bottomNavUiState,

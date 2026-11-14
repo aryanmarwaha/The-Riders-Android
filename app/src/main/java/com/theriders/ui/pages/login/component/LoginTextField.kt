@@ -47,6 +47,9 @@ import com.theriders.ui.theme.contants.FieldBorder
 import com.theriders.ui.theme.contants.IceWhite
 import com.theriders.ui.theme.contants.SteelGray
 import com.theriders.ui.theme.contants.fontFamily
+import com.theriders.ui.preview.PreviewSamples
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 
 /** Rounded outlined field from the design: cyan icon, optional dial-code prefix, optional trailing action. */
 @Composable
@@ -162,5 +165,16 @@ private fun LoginTextFieldPreview() {
             placeholder = "",
             leadingIcon = 0
         )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = PreviewSamples.BACKGROUND, widthDp = 390)
+@Composable
+private fun FieldErrorPreview() {
+    TheRidersTheme {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FieldError(error = AuthError.OtpInvalid)
+            FieldError(error = null)
+        }
     }
 }

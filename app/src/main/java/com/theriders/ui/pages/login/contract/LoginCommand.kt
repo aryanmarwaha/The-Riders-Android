@@ -16,4 +16,7 @@ sealed interface LoginCommand {
     data class StartResendTimer(val seconds: Int) : LoginCommand
     data object CancelResendTimer : LoginCommand
     data object ContinueAsGuest : LoginCommand
+
+    /** Read remote feature flags once when the login screen opens. */
+    data object LoadFeatureToggles : LoginCommand
 }

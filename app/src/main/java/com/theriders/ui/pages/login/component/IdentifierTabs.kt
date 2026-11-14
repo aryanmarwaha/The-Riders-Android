@@ -28,6 +28,11 @@ import com.theriders.ui.theme.contants.FieldBorder
 import com.theriders.ui.theme.contants.IceWhite
 import com.theriders.ui.theme.contants.SteelGray
 import com.theriders.ui.theme.contants.fontFamily
+import androidx.compose.ui.tooling.preview.Preview
+import com.theriders.ui.theme.TheRidersTheme
+import com.theriders.ui.preview.PreviewSamples
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.padding
 
 @Composable
 fun IdentifierTabs(
@@ -84,6 +89,17 @@ fun IdentifierTabs(
                         .background(CyberCyan)
                 )
             }
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = PreviewSamples.BACKGROUND, widthDp = 390)
+@Composable
+private fun IdentifierTabsPreview() {
+    TheRidersTheme {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            IdentifierTabs(selected = IdentifierType.EMAIL, onSelect = {}, enabled = true)
+            IdentifierTabs(selected = IdentifierType.PHONE, onSelect = {}, enabled = false)
         }
     }
 }

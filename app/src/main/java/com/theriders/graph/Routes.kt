@@ -10,4 +10,12 @@ sealed interface Routes {
     /** Whole login flow (identifier → OTP / password) lives behind this single destination. */
     @Serializable
     data object Login : Routes
+
+    /** Full-screen create-ride flow. [draftId] resumes a saved draft; null starts fresh (saved drafts are offered). */
+    @Serializable
+    data class CreateRide(val draftId: String? = null) : Routes
 }
+
+/** Set on the BottomNav entry's SavedStateHandle after a ride was published, so Home reloads its feed. */
+const val RIDE_CREATED_RESULT_KEY = "rideCreated"
+

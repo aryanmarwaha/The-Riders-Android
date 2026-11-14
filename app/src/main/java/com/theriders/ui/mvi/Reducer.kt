@@ -9,6 +9,9 @@ package com.theriders.ui.mvi
  * - [E] one-shot UI effects (navigation, snackbars) that must not live in state
  *
  * Reducers must not touch coroutines, Android or I/O, so they are fully unit-testable.
+ *
+ * There is no shared base ViewModel: each screen's ViewModel owns its StateFlow, effect Channel and
+ * `dispatch` (reduce → state → effects → commands) and runs commands in its own `execute`.
  */
 fun interface Reducer<S, A, C, E> {
     fun reduce(state: S, action: A): Reduction<S, C, E>

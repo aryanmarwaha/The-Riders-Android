@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -33,6 +34,10 @@ import com.theriders.ui.theme.contants.IceWhite
 import com.theriders.ui.theme.contants.SheetBlack
 import com.theriders.ui.theme.contants.SteelGray
 import com.theriders.ui.theme.contants.fontFamily
+import androidx.compose.ui.tooling.preview.Preview
+import com.theriders.ui.theme.TheRidersTheme
+import com.theriders.ui.preview.PreviewSamples
+import androidx.compose.foundation.layout.Arrangement
 
 /** Shared layout of the step-2 screens: Back, eyebrow, big headline, content, bottom CTA. */
 @Composable
@@ -90,5 +95,31 @@ fun StepScaffold(
         }
         bottomBar()
         Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Preview(
+    showBackground = true,
+    backgroundColor = PreviewSamples.BACKGROUND,
+    widthDp = 390,
+    heightDp = 640
+)
+@Composable
+private fun StepScaffoldPreview() {
+    TheRidersTheme {
+        StepScaffold(
+            eyebrow = "STEP 2 OF 2",
+            headline = "Enter the code we sent",
+            onBack = {},
+            bottomBar = {
+                PrimaryPillButton(
+                    text = "Verify",
+                    onClick = {},
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+        ) {
+            Text("Step content goes here", modifier = Modifier.padding(vertical = 16.dp))
+        }
     }
 }

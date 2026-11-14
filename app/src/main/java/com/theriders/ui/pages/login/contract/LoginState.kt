@@ -46,9 +46,14 @@ data class IdentifierUiState(
     val dialCode: String = DEFAULT_DIAL_CODE,
     val error: AuthError? = null,
     val isLoading: Boolean = false,
+    /** Identifier types the rider may use. PHONE is added only when its feature flag is on. */
+    val availableTypes: List<IdentifierType> = listOf(IdentifierType.EMAIL),
 ) {
     val currentInput: String get() = if (selectedType == IdentifierType.EMAIL) email else phone
-    val canSubmit: Boolean get() = currentInput.isNotBlank() && !isLoading
+    val canSubmit: Boolean get() = currentInput.isNotBlank() && !isLoading && selectedType in availableTypes
+
+    /** Email/Phone tabs only make sense when there is more than one option. */
+    val showTypeTabs: Boolean get() = availableTypes.size > 1
 
     companion object {
         const val DEFAULT_DIAL_CODE = "+91"

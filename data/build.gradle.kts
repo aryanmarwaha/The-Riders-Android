@@ -50,6 +50,14 @@ dependencies {
 
     // Storage
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.room.runtime)
+    ksp(libs.androidx.room.compiler)
+
+    // Google Places (search) + fused location; Routes API is called over REST (Retrofit)
+    implementation(libs.places)
+    implementation(libs.play.services.maps) // LatLng for Places location bias
+    implementation(libs.play.services.location)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

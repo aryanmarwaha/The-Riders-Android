@@ -31,7 +31,9 @@ sealed interface GreetingHeaderState {
 @Composable
 fun HomeGreetingHeaderCard(
     modifier: Modifier = Modifier,
-    greetingHeaderState: GreetingHeaderState
+    greetingHeaderState: GreetingHeaderState,
+    onCreateRideClick: () -> Unit = {},
+    onExploreRoutesClick: () -> Unit = {},
 ) {
     when (greetingHeaderState) {
         GreetingHeaderState.Loading -> {
@@ -39,7 +41,12 @@ fun HomeGreetingHeaderCard(
         }
 
         is GreetingHeaderState.Success -> {
-            HomeGreetingHeaderCardContent(modifier, greetingHeaderState)
+            HomeGreetingHeaderCardContent(
+                modifier,
+                greetingHeaderState,
+                onCreateRideClick,
+                onExploreRoutesClick
+            )
         }
     }
 
@@ -48,7 +55,9 @@ fun HomeGreetingHeaderCard(
 @Composable
 private fun HomeGreetingHeaderCardContent(
     modifier: Modifier,
-    uiState: GreetingHeaderState.Success
+    uiState: GreetingHeaderState.Success,
+    onCreateRideClick: () -> Unit,
+    onExploreRoutesClick: () -> Unit,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
         ShortUserGreetingHeader(
@@ -69,7 +78,7 @@ private fun HomeGreetingHeaderCardContent(
                 isPrimary = true,
                 labelResId = R.string.create_a_ride,
                 descriptionResId = R.string.lead_the_way,
-                onClick = {}
+                onClick = onCreateRideClick
             )
 
             LargeActionCard(
@@ -78,7 +87,7 @@ private fun HomeGreetingHeaderCardContent(
                 isPrimary = false,
                 labelResId = R.string.explore_routes,
                 descriptionResId = R.string.find_your_next_road,
-                onClick = {}
+                onClick = onExploreRoutesClick
             )
         }
     }

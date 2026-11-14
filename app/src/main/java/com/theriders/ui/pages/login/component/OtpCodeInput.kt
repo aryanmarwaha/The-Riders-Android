@@ -34,6 +34,11 @@ import com.theriders.ui.theme.contants.CoralRed
 import com.theriders.ui.theme.contants.IceWhite
 import com.theriders.ui.theme.contants.OtpBoxFill
 import com.theriders.ui.theme.contants.fontFamily
+import androidx.compose.ui.tooling.preview.Preview
+import com.theriders.ui.theme.TheRidersTheme
+import com.theriders.ui.preview.PreviewSamples
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 
 /** Six rounded boxes backed by one hidden text field (so paste and IME work naturally). */
 @Composable
@@ -97,4 +102,16 @@ fun OtpCodeInput(
             }
         },
     )
+}
+
+@Preview(showBackground = true, backgroundColor = PreviewSamples.BACKGROUND, widthDp = 390)
+@Composable
+private fun OtpCodeInputPreview() {
+    TheRidersTheme {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            OtpCodeInput(code = "12", length = 6, onCodeChange = {})
+            OtpCodeInput(code = "123456", length = 6, onCodeChange = {}, isError = true)
+            OtpCodeInput(code = "123", length = 6, onCodeChange = {}, enabled = false)
+        }
+    }
 }

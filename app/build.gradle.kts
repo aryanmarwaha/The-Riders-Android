@@ -1,4 +1,14 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
+
+// Secrets that must never be committed live in local.properties (git-ignored) or come from CI as -P properties.
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val mapsApiKey: String =
+    (localProperties.getProperty("GOOGLE_MAPS_API_KEY")
+        ?: project.findProperty("GOOGLE_MAPS_API_KEY") as String? ?: "").trim()
 
 plugins {
     alias(libs.plugins.android.application)
@@ -33,6 +43,10 @@ android {
             "GOOGLE_WEB_CLIENT_ID",
             "\"${project.findProperty("googleWebClientId")}\""
         )
+
+        // Google Maps SDK, Places (New) and Routes API. Set GOOGLE_MAPS_API_KEY in local.properties.
+        buildConfigField("String", "GOOGLE_MAPS_API_KEY", "\"$mapsApiKey\"")
+        manifestPlaceholders["mapsApiKey"] = mapsApiKey
     }
 
     buildTypes {
@@ -96,6 +110,10 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.hilt.viewmodel.compose)
     ksp(libs.hilt.android.compiler)
+
+    // Google Maps (Compose)
+    implementation(libs.play.services.maps)
+    implementation(libs.maps.compose)
 
     // Coil
     implementation(libs.coil.compose)

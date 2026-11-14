@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shell -->
+    <string name="create_ride_title">Create a ride</string>
+    <string name="create_ride_step_of">Step %1$d of 4 · %2$s</string>
+    <string name="create_ride_step_route">Route</string>
+    <string name="create_ride_step_details">Details</string>
+    <string name="create_ride_step_schedule">When &amp; crew</string>
+    <string name="create_ride_step_chat">Crew chat</string>
+    <string name="create_ride_back">Back</string>
+    <string name="create_ride_continue">Continue</string>
+    <string name="create_ride_review_cta">Review ride</string>
+    <string name="create_ride_close">Close</string>
+
+    <!-- Route -->
+    <string name="create_ride_route_heading">Where are you riding?</string>
+    <string name="create_ride_route_sub">Add a start and a finish. Stops are optional.</string>
+    <string name="create_ride_label_start">START</string>
+    <string name="create_ride_label_stop">STOP</string>
+    <string name="create_ride_label_finish">FINISH</string>
+    <string name="create_ride_start_placeholder">Choose a start point</string>
+    <string name="create_ride_finish_placeholder">Add the finish</string>
+    <string name="create_ride_add_stop">Add a stop</string>
+    <string name="create_ride_remove_stop">Remove stop %1$d</string>
+    <string name="create_ride_long_press_tip">Tip: long-press the map to drop a pin</string>
+    <string name="create_ride_route_computing">Finding the best route…</string>
+    <string name="create_ride_route_failed">Couldn\'t find a road route.</string>
+    <string name="create_ride_route_retry">Try again</string>
+    <string name="create_ride_route_summary">%1$s · %2$s riding</string>
+    <string name="create_ride_place_pinned">Pinned location</string>
+    <string name="create_ride_place_current">Current location</string>
+
+    <!-- Place search -->
+    <string name="create_ride_search_hint">Search for a place</string>
+    <string name="create_ride_search_title_start">Start point</string>
+    <string name="create_ride_search_title_finish">Finish</string>
+    <string name="create_ride_search_title_stop">Stop</string>
+    <string name="create_ride_use_current_location">Use my current location</string>
+    <string name="create_ride_locating">Finding you…</string>
+    <string name="create_ride_search_empty">No places found. Try another name.</string>
+    <string name="create_ride_search_type_more">Type at least 2 letters to search.</string>
+
+    <!-- Details -->
+    <string name="create_ride_details_heading">Tell riders about it</string>
+    <string name="create_ride_details_sub">A good name and cover photo make your ride stand out in Upcoming rides.</string>
+    <string name="create_ride_photos">PHOTOS</string>
+    <string name="create_ride_photos_count">%1$d of 10 · first is the cover</string>
+    <string name="create_ride_photos_add">Add</string>
+    <string name="create_ride_photo_cover">COVER</string>
+    <string name="create_ride_photo_description">Photo %1$d</string>
+    <string name="create_ride_photo_remove">Remove photo %1$d</string>
+    <string name="create_ride_photo_make_cover">Make photo %1$d the cover</string>
+    <string name="create_ride_name_label">RIDE NAME</string>
+    <string name="create_ride_name_placeholder">e.g. Sunday Nandi Hills run</string>
+    <string name="create_ride_name_counter">%1$d / 100</string>
+    <string name="create_ride_about_label">ABOUT THE RIDE</string>
+    <string name="create_ride_optional">(optional)</string>
+    <string name="create_ride_about_placeholder">Meet-up spot, regroup points, what to bring…</string>
+    <string name="create_ride_vehicle">VEHICLE</string>
+    <string name="create_ride_vehicle_motorcycle">Motorcycle</string>
+    <string name="create_ride_vehicle_bicycle">Bicycle</string>
+    <string name="create_ride_pace">PACE</string>
+    <string name="create_ride_pace_easy">Chill</string>
+    <string name="create_ride_pace_easy_hint">Relaxed, regroup often</string>
+    <string name="create_ride_pace_moderate">Steady</string>
+    <string name="create_ride_pace_moderate_hint">Keep a good rhythm</string>
+    <string name="create_ride_pace_hard">Fast</string>
+    <string name="create_ride_pace_hard_hint">Experienced riders</string>
+
+    <!-- Schedule -->
+    <string name="create_ride_schedule_heading">When are you meeting?</string>
+    <string name="create_ride_schedule_sub">Pick the meet-up time at the start point.</string>
+    <string name="create_ride_date">DATE</string>
+    <string name="create_ride_time">MEET-UP TIME</string>
+    <string name="create_ride_pick_date">Pick a date</string>
+    <string name="create_ride_pick_time">Pick a time</string>
+    <string name="create_ride_time_zone_note">Times are in your time zone (%1$s).</string>
+    <string name="create_ride_duration">HOW LONG</string>
+    <string name="create_ride_duration_about">about %1$s</string>
+    <string name="create_ride_duration_less">Shorter by 15 minutes</string>
+    <string name="create_ride_duration_more">Longer by 15 minutes</string>
+    <string name="create_ride_group_size">GROUP SIZE</string>
+    <string name="create_ride_group_size_value">Up to %1$d riders, you included</string>
+    <string name="create_ride_group_less">One rider fewer</string>
+    <string name="create_ride_group_more">One rider more</string>
+    <string name="create_ride_no_limit">No limit</string>
+    <string name="create_ride_visibility">WHO CAN SEE IT</string>
+    <string name="create_ride_visibility_public">Public</string>
+    <string name="create_ride_visibility_public_hint">Shows in Upcoming rides</string>
+    <string name="create_ride_visibility_private">Private</string>
+    <string name="create_ride_visibility_private_hint">Only via link or your chat</string>
+    <string name="create_ride_joining">JOINING</string>
+    <string name="create_ride_join_open">Open</string>
+    <string name="create_ride_join_open_hint">Riders join instantly</string>
+    <string name="create_ride_join_approval">Approve requests</string>
+    <string name="create_ride_join_approval_hint">You OK each rider</string>
+    <string name="create_ride_date_confirm">OK</string>
+    <string name="create_ride_date_cancel">Cancel</string>
+
+    <!-- Chat -->
+    <string name="create_ride_chat_heading">Give your crew a place to talk</string>
+    <string name="create_ride_chat_sub">Riders who join are added to the chat automatically.</string>
+    <string name="create_ride_chat_create">Create a group chat</string>
+    <string name="create_ride_chat_create_hint">Named after the ride. You are the owner.</string>
+    <string name="create_ride_chat_attach">Use one of my chats</string>
+    <string name="create_ride_chat_attach_hint">Pick a chat where you are owner or admin.</string>
+    <string name="create_ride_chat_none">No chat for now</string>
+    <string name="create_ride_chat_none_hint">Riders can still join the ride.</string>
+    <string name="create_ride_chat_recommended">RECOMMENDED</string>
+    <string name="create_ride_chat_owner">%1$d members · you are owner</string>
+    <string name="create_ride_chat_admin">%1$d members · you are admin</string>
+    <string name="create_ride_chat_loading">Loading your chats…</string>
+    <string name="create_ride_chat_empty">You don\'t own or admin any group chats yet.</string>
+    <string name="create_ride_chat_failed">Couldn\'t load your chats.</string>
+    <string name="create_ride_chat_later">You can link a different chat later from the ride.</string>
+
+    <!-- Review -->
+    <string name="create_ride_review_title">Review</string>
+    <string name="create_ride_review_subtitle">Check it before it goes live</string>
+    <string name="create_ride_review_heading">Looks good?</string>
+    <string name="create_ride_review_sub">This is how riders will see it in Upcoming rides.</string>
+    <string name="create_ride_review_route">ROUTE</string>
+    <string name="create_ride_review_details">DETAILS</string>
+    <string name="create_ride_review_when">WHEN</string>
+    <string name="create_ride_review_crew">CREW</string>
+    <string name="create_ride_review_chat">CHAT</string>
+    <string name="create_ride_edit">Edit</string>
+    <string name="create_ride_edit_section">Edit %1$s</string>
+    <plurals name="create_ride_review_stops">
+        <item quantity="one">%1$d stop</item>
+        <item quantity="other">%1$d stops</item>
+    </plurals>
+    <plurals name="create_ride_review_photos">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <string name="create_ride_review_no_photos">No photos</string>
+    <string name="create_ride_review_when_value">%1$s · %2$s · about %3$s</string>
+    <string name="create_ride_review_crew_limit">Up to %1$d riders</string>
+    <string name="create_ride_review_crew_unlimited">No rider limit</string>
+    <string name="create_ride_review_chat_new">New group chat “%1$s”</string>
+    <string name="create_ride_review_chat_attach">Linked to “%1$s”</string>
+    <string name="create_ride_review_chat_none">No chat</string>
+    <string name="create_ride_publish">Publish ride</string>
+    <string name="create_ride_publishing">Publishing…</string>
+    <string name="create_ride_publish_note">Riders can see and join it right away.</string>
+    <string name="create_ride_publish_note_private">People with the link or in your chat can join right away.</string>
+    <string name="create_ride_only_you">Only you so far</string>
+    <string name="create_ride_you">You</string>
+    <string name="create_ride_untitled">Untitled ride</string>
+
+    <!-- Published -->
+    <string name="create_ride_live_title">Your ride is live</string>
+    <string name="create_ride_live_line">%1$s · %2$s</string>
+    <string name="create_ride_live_public">Riders can find it in Upcoming rides now.</string>
+    <string name="create_ride_live_private">Share it so your crew can join.</string>
+    <string name="create_ride_uploading">Uploading photos</string>
+    <string name="create_ride_upload_progress">%1$d of %2$d</string>
+    <string name="create_ride_upload_keep_open">Keep this screen open until your photos finish.</string>
+    <plurals name="create_ride_upload_done">
+        <item quantity="one">%1$d photo uploaded</item>
+        <item quantity="other">%1$d photos uploaded</item>
+    </plurals>
+    <plurals name="create_ride_upload_failed">
+        <item quantity="one">%1$d photo didn\'t upload</item>
+        <item quantity="other">%1$d photos didn\'t upload</item>
+    </plurals>
+    <string name="create_ride_upload_failed_hint">Your ride is live without them.</string>
+    <string name="create_ride_retry">Retry</string>
+    <string name="create_ride_back_home">Back to Home</string>
+    <string name="create_ride_share">Share</string>
+    <string name="create_ride_open_chat">Open chat</string>
+    <string name="create_ride_chat_coming_soon">Chats are coming soon</string>
+    <string name="create_ride_share_text">Ride with me: %1$s\n%2$s\n%3$s\nFind it in The Riders app.</string>
+
+    <!-- Dialogs -->
+    <string name="create_ride_leave_title">Leave this ride?</string>
+    <string name="create_ride_leave_body">Keep it as a draft to finish later, or discard it.</string>
+    <string name="create_ride_keep_draft">Keep as draft</string>
+    <string name="create_ride_discard">Discard</string>
+    <string name="create_ride_leave_uploading_title">Photos are still uploading</string>
+    <string name="create_ride_leave_uploading_body">Your ride is live. If you leave now, the photos that haven\'t finished won\'t be added.</string>
+    <string name="create_ride_leave">Leave</string>
+    <string name="create_ride_stay">Stay</string>
+
+    <!-- Draft picker -->
+    <string name="create_ride_drafts_title">Continue a draft?</string>
+    <string name="create_ride_drafts_sub">Pick up where you left off, or start a new ride.</string>
+    <string name="create_ride_draft_edited">Edited %1$s</string>
+    <string name="create_ride_draft_delete">Delete draft %1$s</string>
+    <string name="create_ride_start_new">Start a new ride</string>
+
+    <!-- Issues (shown under the step after Continue) -->
+    <string name="create_ride_issue_start">Choose where the ride starts.</string>
+    <string name="create_ride_issue_end">Choose where the ride finishes.</string>
+    <string name="create_ride_issue_route">We need a road route between your points. Try again or move a point.</string>
+    <string name="create_ride_issue_title_short">Give your ride a name (at least 3 characters).</string>
+    <string name="create_ride_issue_title_long">Keep the name under 100 characters.</string>
+    <string name="create_ride_issue_description_long">Keep the description under 2000 characters.</string>
+    <string name="create_ride_issue_date">Pick a date.</string>
+    <string name="create_ride_issue_time">Pick a meet-up time.</string>
+    <string name="create_ride_issue_too_soon">Pick a time at least 15 minutes from now.</string>
+    <string name="create_ride_issue_duration">Duration must be between 15 minutes and 7 days.</string>
+    <string name="create_ride_issue_group_size">Group size must be 2–500 riders, or no limit.</string>
+    <string name="create_ride_issue_chat">Pick one of your chats, or choose another option.</string>
+
+    <!-- Errors -->
+    <string name="create_ride_error_network">You\'re offline. Check your connection and try again.</string>
+    <string name="create_ride_error_location">Couldn\'t get your location. Allow location access or search instead.</string>
+    <string name="create_ride_error_photo">Couldn\'t read that photo.</string>
+    <string name="create_ride_error_no_route">No road route found between these points.</string>
+    <string name="create_ride_error_generic">Something went wrong. Please try again.</string>
+    <string name="create_ride_error_maps_key">Maps isn\'t set up in this build (missing GOOGLE_MAPS_API_KEY).</string>
+    <plurals name="create_ride_photos_failed">
+        <item quantity="one">%1$d photo couldn\'t be added.</item>
+        <item quantity="other">%1$d photos couldn\'t be added.</item>
+    </plurals>
+    <string name="create_ride_photos_over_limit">Only 10 photos per ride; the extra ones were skipped.</string>
+</resources>

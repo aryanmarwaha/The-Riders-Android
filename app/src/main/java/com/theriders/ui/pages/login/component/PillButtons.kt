@@ -41,6 +41,10 @@ import com.theriders.ui.theme.contants.IceWhite
 import com.theriders.ui.theme.contants.ObsidianBlack
 import com.theriders.ui.theme.contants.SteelGray
 import com.theriders.ui.theme.contants.fontFamily
+import androidx.compose.ui.tooling.preview.Preview
+import com.theriders.ui.theme.TheRidersTheme
+import com.theriders.ui.preview.PreviewSamples
+import androidx.compose.foundation.layout.Column
 
 @Composable
 fun PrimaryPillButton(
@@ -163,4 +167,54 @@ fun TermsText(modifier: Modifier = Modifier) {
         textAlign = TextAlign.Center,
         modifier = modifier.fillMaxWidth(),
     )
+}
+
+@Preview(showBackground = true, backgroundColor = PreviewSamples.BACKGROUND, widthDp = 390)
+@Composable
+private fun PrimaryPillButtonPreview() {
+    TheRidersTheme {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            PrimaryPillButton(
+                text = "Continue",
+                onClick = {},
+                modifier = Modifier.fillMaxWidth(),
+                trailingIcon = R.drawable.ic_arrow_right
+            )
+            PrimaryPillButton(
+                text = "Continue",
+                onClick = {},
+                modifier = Modifier.fillMaxWidth(),
+                isLoading = true
+            )
+            PrimaryPillButton(
+                text = "Continue",
+                onClick = {},
+                modifier = Modifier.fillMaxWidth(),
+                enabled = false
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = PreviewSamples.BACKGROUND, widthDp = 390)
+@Composable
+private fun GoogleSignInButtonPreview() {
+    TheRidersTheme {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            GoogleSignInButton(onClick = {}, modifier = Modifier.fillMaxWidth())
+            GoogleSignInButton(onClick = {}, modifier = Modifier.fillMaxWidth(), isLoading = true)
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = PreviewSamples.BACKGROUND, widthDp = 390)
+@Composable
+private fun OrDividerPreview() {
+    TheRidersTheme { OrDivider(Modifier.padding(24.dp)) }
+}
+
+@Preview(showBackground = true, backgroundColor = PreviewSamples.BACKGROUND, widthDp = 390)
+@Composable
+private fun TermsTextPreview() {
+    TheRidersTheme { TermsText(Modifier.padding(24.dp)) }
 }

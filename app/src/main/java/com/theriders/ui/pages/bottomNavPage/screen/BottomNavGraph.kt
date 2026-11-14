@@ -18,12 +18,16 @@ import com.theriders.ui.pages.bottomNavPage.BottomNavUiState
 import com.theriders.ui.pages.bottomNavPage.TabType
 import com.theriders.ui.pages.bottomNavPage.component.HomeTabComponent
 import com.theriders.ui.theme.TheRidersTheme
+import androidx.lifecycle.SavedStateHandle
 
 @Composable
 fun ColumnScope.BottomNavGraph(
     modifier: Modifier = Modifier,
     bottomNavUiState: BottomNavUiState,
-    handleOpenTab: (TabType) -> Unit = {}
+    handleOpenTab: (TabType) -> Unit = {},
+    onOpenLogin: () -> Unit = {},
+    onOpenCreateRide: () -> Unit = {},
+    homeResults: SavedStateHandle? = null,
 ) {
     val isBottomNavGraphResolving = (bottomNavUiState is BottomNavUiState.Loading)
     if (isBottomNavGraphResolving) {
@@ -44,7 +48,12 @@ fun ColumnScope.BottomNavGraph(
 
     when (activeTab) {
         TabType.HOME -> {
-            HomeTabComponent(modifier = modifier)
+            HomeTabComponent(
+                modifier = modifier,
+                onOpenLogin = onOpenLogin,
+                onOpenCreateRide = onOpenCreateRide,
+                homeResults = homeResults,
+            )
         }
 
         else -> {}

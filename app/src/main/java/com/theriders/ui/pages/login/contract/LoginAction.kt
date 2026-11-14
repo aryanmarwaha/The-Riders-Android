@@ -47,4 +47,5 @@ sealed interface LoginResult : LoginAction {
 
     data class LoginSucceeded(val isNewUser: Boolean, val profileComplete: Boolean) : LoginResult
     data object GuestModeSaved : LoginResult
+    data class FeatureTogglesLoaded(val phoneLoginEnabled: Boolean) : LoginResult
 }

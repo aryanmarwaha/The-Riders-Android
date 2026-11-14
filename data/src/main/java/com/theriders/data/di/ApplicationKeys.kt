@@ -5,8 +5,19 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import androidx.room.Room
+import com.google.android.libraries.places.api.Places
+import com.google.android.libraries.places.api.net.PlacesClient
+import com.theriders.data.config.MapsConfig
 import com.theriders.data.config.NetworkConfig
+import com.theriders.data.local.TheRidersDatabase
+import com.theriders.data.local.draft.RideDraftDao
 import com.theriders.data.local.session.UserSessionPreferences
+import com.theriders.data.remote.auth.AuthTokenInterceptor
+import com.theriders.data.remote.config.DefaultRemoteConfigSource
+import com.theriders.data.remote.config.RemoteConfigSource
+import com.theriders.data.remote.google.GoogleApiKeyInterceptor
+import com.theriders.data.remote.google.RoutesApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -19,12 +30,15 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
+import javax.inject.Named
 import javax.inject.Singleton
 
 /**
  * Process-wide dependencies of :data. Keep this list short — only things that must be shared:
  * - DataStore: Android allows exactly one instance per file per process.
- * - Json / OkHttpClient / Retrofit: own connection & thread pools.
+ * - Json / OkHttpClient / Retrofit: own connection & thread pools (API, Google REST, storage uploads).
+ * - Room database: one instance per process.
+ * - PlacesClient: Places SDK is initialised once per process.
  * Everything else lives in [ViewModelKeys].
  */
 @Module
@@ -41,21 +55,27 @@ class ApplicationKeys {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(config: NetworkConfig): OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(20, TimeUnit.SECONDS)
-        .apply {
-            if (config.enableHttpLogging) {
-                // BASIC = request line + status only: tokens/OTPs/passwords in bodies are never logged.
-                addInterceptor(
-                    HttpLoggingInterceptor().apply {
-                        level = HttpLoggingInterceptor.Level.BASIC
-                        redactHeader("Authorization")
-                    }
-                )
+    fun provideOkHttpClient(
+        config: NetworkConfig,
+        authTokenInterceptor: AuthTokenInterceptor
+    ): OkHttpClient =
+        OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            // Bearer token when logged in; guests call public endpoints without one.
+            .addInterceptor(authTokenInterceptor)
+            .apply {
+                if (config.enableHttpLogging) {
+                    // BASIC = request line + status only: tokens/OTPs/passwords in bodies are never logged.
+                    addInterceptor(
+                        HttpLoggingInterceptor().apply {
+                            level = HttpLoggingInterceptor.Level.BASIC
+                            redactHeader("Authorization")
+                        }
+                    )
+                }
             }
-        }
-        .build()
+            .build()
 
     @Provides
     @Singleton
@@ -72,4 +92,73 @@ class ApplicationKeys {
         PreferenceDataStoreFactory.create(
             produceFile = { context.preferencesDataStoreFile(UserSessionPreferences.FILE_NAME) }
         )
+
+    /**
+     * Remote Config is process-wide (Firebase keeps one instance and its fetched values).
+     * TODO(firebase): return FirebaseRemoteConfigSource instead of the defaults-only placeholder.
+     */
+    @Provides
+    @Singleton
+    fun provideRemoteConfigSource(source: DefaultRemoteConfigSource): RemoteConfigSource = source
+
+    /**
+     * Plain client for presigned storage PUTs: no auth interceptor (the API token must never reach S3/MinIO) and
+     * longer timeouts for photo uploads.
+     */
+    @Provides
+    @Singleton
+    @Named(CUSTOM_OK_HTTP_CLIENT_FOR_S3_UPLOADS)
+    fun provideStorageOkHttpClient(): OkHttpClient =
+        OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .writeTimeout(60, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .build()
+
+    /** Google REST APIs (Routes): API key + Android app headers, never the backend token. */
+    @Provides
+    @Singleton
+    @Named(CUSTOM_OK_HTTP_CLIENT_FOR_GOOGLE)
+    fun provideGoogleRetrofit(json: Json, keyInterceptor: GoogleApiKeyInterceptor): Retrofit =
+        Retrofit.Builder()
+            .baseUrl(RoutesApi.BASE_URL)
+            .client(
+                OkHttpClient.Builder()
+                    .connectTimeout(15, TimeUnit.SECONDS)
+                    .readTimeout(20, TimeUnit.SECONDS)
+                    .addInterceptor(keyInterceptor)
+                    .build()
+            )
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .build()
+
+    @Provides
+    @Singleton
+    fun provideDatabase(@ApplicationContext context: Context): TheRidersDatabase =
+        Room.databaseBuilder(context, TheRidersDatabase::class.java, TheRidersDatabase.FILE_NAME)
+            // Only local drafts live here; dropping them on a schema change is acceptable until we ship migrations.
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
+
+    @Provides
+    fun provideRideDraftDao(database: TheRidersDatabase): RideDraftDao = database.rideDraftDao()
+
+    /** Only resolved when search is used; requires [MapsConfig.isConfigured] (callers check first). */
+    @Provides
+    @Singleton
+    fun providePlacesClient(
+        @ApplicationContext context: Context,
+        config: MapsConfig
+    ): PlacesClient {
+        if (!Places.isInitialized()) Places.initializeWithNewPlacesApiEnabled(
+            context,
+            config.apiKey
+        )
+        return Places.createClient(context)
+    }
+
+    companion object {
+        const val CUSTOM_OK_HTTP_CLIENT_FOR_S3_UPLOADS = "storageOkHttpClientForS3Uploads"
+        const val CUSTOM_OK_HTTP_CLIENT_FOR_GOOGLE = "googleOkHttpClient"
+    }
 }

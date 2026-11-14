@@ -162,12 +162,14 @@ fun IdentifierScreen(
                 )
                 Spacer(Modifier.height(24.dp))
                 OrDivider()
-                IdentifierTabs(
-                    selected = identifier.selectedType,
-                    onSelect = { onIntent(LoginIntent.SelectIdentifierType(it)) },
-                    enabled = !identifier.isLoading,
-                )
-                Spacer(Modifier.height(28.dp))
+                if (identifier.showTypeTabs) {
+                    IdentifierTabs(
+                        selected = identifier.selectedType,
+                        onSelect = { onIntent(LoginIntent.SelectIdentifierType(it)) },
+                        enabled = !identifier.isLoading,
+                    )
+                }
+                Spacer(Modifier.height(if (identifier.showTypeTabs) 28.dp else 24.dp))
                 Text(
                     text = stringResource(
                         if (identifier.selectedType == IdentifierType.EMAIL) R.string.login_label_email
@@ -244,6 +246,7 @@ private fun IdentifierScreenPhoneErrorPreview() {
         IdentifierScreen(
             state = LoginState(
                 identifier = IdentifierUiState(
+                    availableTypes = listOf(IdentifierType.EMAIL, IdentifierType.PHONE),
                     selectedType = IdentifierType.PHONE,
                     phone = "98765",
                     error = AuthError.InvalidPhone,

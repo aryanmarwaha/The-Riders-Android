@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.theriders.ui.pages.bottomNavPage.BottomNavPage
+import com.theriders.ui.pages.createRide.CreateRideHost
 import com.theriders.ui.pages.login.LoginFlowHost
 
 @Composable
@@ -28,7 +29,26 @@ fun MainNavGraph(
                 onContinueAsGuest = { navController.leaveLoginForHome() },
             )
         }
-        composable<Routes.BottomNav> { BottomNavPage(onCommand, navController) }
+        composable<Routes.BottomNav> { entry ->
+            BottomNavPage(onCommand, navController, homeResults = entry.savedStateHandle)
+        }
+        composable<Routes.CreateRide> {
+            CreateRideHost(
+                onClose = { navController.popBackStack() },
+                onPublished = {
+                    navController.previousBackStackEntry?.savedStateHandle?.set(
+                        RIDE_CREATED_RESULT_KEY,
+                        true
+                    )
+                    navController.popBackStack()
+                },
+                // The draft is saved first; after login the user comes back to Home and can resume it.
+                onOpenLogin = {
+                    navController.popBackStack()
+                    navController.navigate(Routes.Login) { launchSingleTop = true }
+                },
+            )
+        }
     }
 }
 
