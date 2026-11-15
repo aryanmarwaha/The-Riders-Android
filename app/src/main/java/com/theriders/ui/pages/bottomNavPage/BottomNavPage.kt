@@ -21,15 +21,15 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.theriders.graph.Routes
 import com.theriders.R
+import com.theriders.graph.Routes
 import com.theriders.ui.component.bars.BottomNavBar
 import com.theriders.ui.component.bars.LogoActionBar
 import com.theriders.ui.component.cta.ActionableIcon
 import com.theriders.ui.pages.bottomNavPage.screen.BottomNavGraph
 import com.theriders.ui.pages.bottomNavPage.viewModels.BottomNavViewModel
-import com.theriders.ui.theme.TheRidersTheme
 import com.theriders.ui.theme.SystemBarsTheme
+import com.theriders.ui.theme.TheRidersTheme
 
 sealed interface BottomNavUiState {
     data object Loading : BottomNavUiState
@@ -84,7 +84,8 @@ fun BottomNavPage(
         BottomNavGraph(
             modifier = Modifier
                 .fillMaxSize()
-                .weight(1f), bottomNavUiState = bottomNavUiState,
+                .weight(1f),
+            bottomNavUiState = bottomNavUiState,
             handleOpenTab = { tabType ->
                 viewModel.handleAction(BottomNavViewModel.UiAction.OpenTab(tabType))
             },
@@ -93,6 +94,9 @@ fun BottomNavPage(
                 navController.navigate(Routes.CreateRide()) {
                     launchSingleTop = true
                 }
+            },
+            onOpenRide = { rideId ->
+                navController.navigate(Routes.RideDetails(rideId)) { launchSingleTop = true }
             },
             homeResults = homeResults,
         )

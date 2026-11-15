@@ -77,6 +77,7 @@ fun CreateRideHost(
     onClose: () -> Unit,
     onPublished: () -> Unit,
     onOpenLogin: () -> Unit,
+    onViewRide: (rideId: String) -> Unit,
 ) {
     val viewModel: CreateRideViewModel = hiltViewModel<CreateRideViewModel.Impl>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -85,6 +86,7 @@ fun CreateRideHost(
     val currentOnClose by rememberUpdatedState(onClose)
     val currentOnPublished by rememberUpdatedState(onPublished)
     val currentOnOpenLogin by rememberUpdatedState(onOpenLogin)
+    val currentOnViewRide by rememberUpdatedState(onViewRide)
 
     // System Photo Picker: no storage permission needed. The import copies the files right away.
     val photoPicker = rememberLauncherForActivityResult(
@@ -127,12 +129,7 @@ fun CreateRideHost(
                     context.startActivity(Intent.createChooser(send, null))
                 }
 
-                CreateRideEffect.ChatComingSoon ->
-                    Toast.makeText(
-                        context,
-                        R.string.create_ride_chat_coming_soon,
-                        Toast.LENGTH_SHORT
-                    ).show()
+                is CreateRideEffect.OpenRide -> currentOnViewRide(effect.rideId)
 
                 is CreateRideEffect.ShowRemoteError ->
                     Toast.makeText(

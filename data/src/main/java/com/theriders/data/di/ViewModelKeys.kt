@@ -12,6 +12,7 @@ import com.theriders.data.repository.FeatureToggleRepositoryImpl
 import com.theriders.data.repository.PlacesRepositoryImpl
 import com.theriders.data.repository.ProfileRepositoryImpl
 import com.theriders.data.repository.RideCreationRepositoryImpl
+import com.theriders.data.repository.RideDetailsRepositoryImpl
 import com.theriders.data.repository.RideDraftRepositoryImpl
 import com.theriders.data.repository.RideRepositoryImpl
 import com.theriders.data.repository.RoutesRepositoryImpl
@@ -23,6 +24,7 @@ import com.theriders.domain.repository.FeatureToggleRepository
 import com.theriders.domain.repository.PlacesRepository
 import com.theriders.domain.repository.ProfileRepository
 import com.theriders.domain.repository.RideCreationRepository
+import com.theriders.domain.repository.RideDetailsRepository
 import com.theriders.domain.repository.RideDraftRepository
 import com.theriders.domain.repository.RideRepository
 import com.theriders.domain.repository.RoutesRepository
@@ -112,4 +114,10 @@ class ViewModelKeys {
     @Provides
     @ViewModelScoped
     fun bindConversationRepository(impl: ConversationRepositoryImpl): ConversationRepository = impl
+
+    // ---------------------------------------------------------------- ride details
+
+    @Provides
+    @ViewModelScoped
+    fun bindRideDetailsRepository(impl: RideDetailsRepositoryImpl): RideDetailsRepository = impl
 }

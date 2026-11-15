@@ -15,7 +15,9 @@ sealed interface CreateRideEffect {
     data object RequestLocationPermission : CreateRideEffect
     data class LaunchPhotoPicker(val remaining: Int) : CreateRideEffect
     data class Share(val draft: RideDraft) : CreateRideEffect
-    data object ChatComingSoon : CreateRideEffect
+
+    /** Leave the flow for the published ride's details (Home refreshes too). */
+    data class OpenRide(val rideId: String) : CreateRideEffect
 
     data class ShowRemoteError(val error: RemoteError) : CreateRideEffect
     data class ShowError(val error: CreateRideError) : CreateRideEffect

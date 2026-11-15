@@ -23,7 +23,7 @@ import com.theriders.ui.pages.home.viewModels.HomeViewModel
 
 /**
  * Home tab host: connects [HomeViewModel] to the stateless [HomeScreen] and handles one-shot effects.
- * Destinations that don't exist yet (ride detail, explore, all rides) show "Coming soon".
+ * Destinations that don't exist yet (explore, all rides) show "Coming soon".
  * When a ride was just published, [homeResults] carries [RIDE_CREATED_RESULT_KEY] and the feed reloads.
  */
 @Composable
@@ -31,6 +31,7 @@ fun ColumnScope.HomeTabComponent(
     modifier: Modifier = Modifier,
     onOpenLogin: () -> Unit = {},
     onOpenCreateRide: () -> Unit = {},
+    onOpenRide: (rideId: String) -> Unit = {},
     homeResults: SavedStateHandle? = null,
 ) {
     val viewModel: HomeViewModel = hiltViewModel<HomeViewModel.Impl>()
@@ -38,6 +39,7 @@ fun ColumnScope.HomeTabComponent(
     val context = LocalContext.current
     val currentOnOpenLogin by rememberUpdatedState(onOpenLogin)
     val currentOnOpenCreateRide by rememberUpdatedState(onOpenCreateRide)
+    val currentOnOpenRide by rememberUpdatedState(onOpenRide)
 
     LaunchedEffect(homeResults) {
         homeResults?.getStateFlow(RIDE_CREATED_RESULT_KEY, false)?.collect { created ->
@@ -53,11 +55,12 @@ fun ColumnScope.HomeTabComponent(
             when (effect) {
                 HomeEffect.OpenLogin -> currentOnOpenLogin()
                 HomeEffect.OpenCreateRide -> currentOnOpenCreateRide()
+                is HomeEffect.OpenRide -> currentOnOpenRide(effect.rideId)
                 is HomeEffect.ShowError ->
                     Toast.makeText(context, errorMessageRes(effect.error), Toast.LENGTH_SHORT)
                         .show()
                 // TODO(navigation): route once these screens exist.
-                is HomeEffect.OpenRide, HomeEffect.OpenExploreRoutes, HomeEffect.OpenAllRides ->
+                HomeEffect.OpenExploreRoutes, HomeEffect.OpenAllRides ->
                     Toast.makeText(context, R.string.home_coming_soon, Toast.LENGTH_SHORT).show()
             }
         }

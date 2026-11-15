@@ -137,11 +137,12 @@ fun PublishedScreen(publish: PublishState, draft: RideDraft, onIntent: (CreateRi
                     icon = R.drawable.ic_share,
                     modifier = Modifier.weight(1f),
                 )
-                if (draft.chat != ChatChoice.None) {
+                // Leaving mid-upload would drop photos, so the ride opens once they're done.
+                if (!publish.isUploading && publish.rideId != null) {
                     SecondaryButton(
-                        text = stringResource(R.string.create_ride_open_chat),
-                        onClick = { onIntent(CreateRideIntent.OpenChatClicked) },
-                        icon = R.drawable.ic_message,
+                        text = stringResource(R.string.create_ride_view_ride),
+                        onClick = { onIntent(CreateRideIntent.ViewRideClicked) },
+                        icon = R.drawable.ic_arrow_right,
                         modifier = Modifier.weight(1f),
                     )
                 }

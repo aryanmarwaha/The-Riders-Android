@@ -169,8 +169,7 @@
     <string name="create_ride_retry">Retry</string>
     <string name="create_ride_back_home">Back to Home</string>
     <string name="create_ride_share">Share</string>
-    <string name="create_ride_open_chat">Open chat</string>
-    <string name="create_ride_chat_coming_soon">Chats are coming soon</string>
+    <string name="create_ride_view_ride">View ride</string>
     <string name="create_ride_share_text">Ride with me: %1$s\n%2$s\n%3$s\nFind it in The Riders app.</string>
 
     <!-- Dialogs -->

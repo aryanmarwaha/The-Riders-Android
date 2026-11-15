@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ride_details_back">Back</string>
+    <string name="ride_details_share">Share ride</string>
+    <string name="ride_details_save">Save ride</string>
+    <string name="ride_details_unsave">Remove from saved</string>
+    <string name="ride_details_photo_count">%1$d / %2$d</string>
+    <string name="ride_details_photo">Ride photo %1$d of %2$d</string>
+    <string name="ride_details_no_photo">No photos yet</string>
+
+    <!-- Status chip -->
+    <string name="ride_details_status_scheduled">SCHEDULED</string>
+    <string name="ride_details_status_soon">STARTS SOON</string>
+    <string name="ride_details_status_ongoing">ON THE ROAD</string>
+    <string name="ride_details_status_completed">COMPLETED</string>
+    <string name="ride_details_status_cancelled">CANCELLED</string>
+
+    <!-- Stats -->
+    <string name="ride_details_stat_distance">distance</string>
+    <string name="ride_details_stat_duration">about</string>
+    <string name="ride_details_stat_pace">pace</string>
+    <string name="ride_details_stat_vehicle">vehicle</string>
+    <string name="ride_details_pace_easy">Chill</string>
+    <string name="ride_details_pace_moderate">Steady</string>
+    <string name="ride_details_pace_hard">Fast</string>
+    <string name="ride_details_vehicle_motorcycle">Moto</string>
+    <string name="ride_details_vehicle_bicycle">Bicycle</string>
+    <string name="ride_details_unknown">—</string>
+
+    <!-- Organizer / riders -->
+    <string name="ride_details_organizer">Organizer · %1$s</string>
+    <string name="ride_details_policy_open">Open to all riders</string>
+    <string name="ride_details_policy_approval">Approves each rider</string>
+    <string name="ride_details_riders">RIDERS</string>
+    <string name="ride_details_riders_of">RIDERS · %1$d OF %2$d</string>
+    <string name="ride_details_riders_count">RIDERS · %1$d</string>
+    <string name="ride_details_see_all">See all</string>
+    <string name="ride_details_show_less">Show less</string>
+    <plurals name="ride_details_riders_going">
+        <item quantity="one">%1$d rider going</item>
+        <item quantity="other">%1$d riders going</item>
+    </plurals>
+    <plurals name="ride_details_you_plus">
+        <item quantity="one">You + %1$d rider going</item>
+        <item quantity="other">You + %1$d riders going</item>
+    </plurals>
+    <string name="ride_details_only_you">Just you so far</string>
+    <string name="ride_details_spots_of">%1$d of %2$d spots left</string>
+    <string name="ride_details_no_spots">No spots left</string>
+    <string name="ride_details_no_limit">No rider limit</string>
+    <string name="ride_details_spots_bar">%1$d of %2$d spots taken</string>
+    <string name="ride_details_tag_organizer">ORGANIZER</string>
+    <string name="ride_details_tag_you_organizer">YOU · ORGANIZER</string>
+    <string name="ride_details_rider_unnamed">Rider</string>
+
+    <!-- Sections -->
+    <string name="ride_details_about">ABOUT THE RIDE</string>
+    <string name="ride_details_route">ROUTE</string>
+    <string name="ride_details_open_maps">Open in Maps</string>
+    <string name="ride_details_map_description">Map of the route from %1$s to %2$s</string>
+    <string name="ride_details_wp_start">START · MEET-UP</string>
+    <string name="ride_details_wp_stop">STOP</string>
+    <string name="ride_details_wp_finish">FINISH</string>
+    <string name="ride_details_wp_unnamed">Pinned location</string>
+    <string name="ride_details_chat_title">Crew chat</string>
+    <string name="ride_details_chat_member">Crew chat · you\'re in</string>
+    <string name="ride_details_chat_owner">Crew chat · you organize this ride</string>
+    <string name="ride_details_open">Open</string>
+    <string name="ride_details_coming_soon">Coming soon</string>
+
+    <!-- Rider bottom bar -->
+    <string name="ride_details_join">Join ride</string>
+    <string name="ride_details_request">Request to join</string>
+    <string name="ride_details_login_to_join">Log in to join</string>
+    <string name="ride_details_full">Ride is full</string>
+    <string name="ride_details_going">You\'re going</string>
+    <string name="ride_details_leave">Leave</string>
+    <string name="ride_details_request_sent">Request sent</string>
+    <string name="ride_details_cancel_request">Cancel request</string>
+    <string name="ride_details_note_join">You\'ll be added to the crew chat.</string>
+    <string name="ride_details_note_join_ongoing">The crew is already on the road — you can still join.</string>
+    <string name="ride_details_note_request">%1$s approves each rider.</string>
+    <string name="ride_details_note_guest">Browse freely — log in to join or save rides.</string>
+    <string name="ride_details_note_full">Check back — spots open up when riders leave.</string>
+    <string name="ride_details_note_pending">%1$s will approve or decline your request.</string>
+    <string name="ride_details_note_joined">Meet at %1$s by %2$s.</string>
+    <string name="ride_details_note_removed">The organizer removed you from this ride.</string>
+    <string name="ride_details_note_cancelled">This ride was cancelled.</string>
+    <string name="ride_details_note_completed">This ride is over. Hope it was a good one.</string>
+    <string name="ride_details_the_organizer">The organizer</string>
+
+    <!-- Organizer manage card -->
+    <string name="ride_details_manage">Manage your ride</string>
+    <string name="ride_details_starts_in">Starts %1$s</string>
+    <string name="ride_details_start_hint">Start ride unlocks 60 min before the meet-up time.</string>
+    <string name="ride_details_start_soon">Meet-up %1$s</string>
+    <string name="ride_details_start_soon_hint">Tap Start when the crew rolls out. Late riders can still join.</string>
+    <string name="ride_details_in_progress">Ride in progress</string>
+    <string name="ride_details_in_progress_since">Ride in progress · started %1$s</string>
+    <string name="ride_details_in_progress_hint">Complete the ride when everyone has reached the finish.</string>
+    <string name="ride_details_done">Ride completed</string>
+    <string name="ride_details_done_hint">Nice one. Thanks for leading the crew.</string>
+    <string name="ride_details_cancelled">You cancelled this ride</string>
+    <string name="ride_details_cancelled_hint">It no longer shows in Upcoming rides.</string>
+    <string name="ride_details_start">Start ride</string>
+    <string name="ride_details_complete">Complete ride</string>
+    <string name="ride_details_edit">Edit ride</string>
+    <string name="ride_details_cancel_ride">Cancel ride</string>
+
+    <!-- Requests -->
+    <string name="ride_details_requests">REQUESTS</string>
+    <string name="ride_details_asked">Asked %1$s</string>
+    <string name="ride_details_approve">Approve %1$s</string>
+    <string name="ride_details_decline">Decline %1$s</string>
+
+    <!-- Confirm sheet -->
+    <string name="ride_details_confirm_cancel_title">Cancel this ride?</string>
+    <plurals name="ride_details_confirm_cancel_body">
+        <item quantity="one">%1$d rider is going. They\'ll see it as cancelled and it leaves Upcoming rides. This can\'t be undone.</item>
+        <item quantity="other">%1$d riders are going. They\'ll see it as cancelled and it leaves Upcoming rides. This can\'t be undone.</item>
+    </plurals>
+    <string name="ride_details_confirm_cancel_body_alone">It leaves Upcoming rides. This can\'t be undone.</string>
+    <string name="ride_details_confirm_cancel_yes">Cancel ride</string>
+    <string name="ride_details_confirm_cancel_no">Keep ride</string>
+    <string name="ride_details_confirm_leave_title">Leave this ride?</string>
+    <string name="ride_details_confirm_leave_body">Your spot opens up for someone else. You\'ll also leave the crew chat if you joined it through this ride.</string>
+    <string name="ride_details_confirm_leave_yes">Leave ride</string>
+    <string name="ride_details_confirm_leave_no">Stay</string>
+    <string name="ride_details_confirm_request_title">Cancel your request?</string>
+    <string name="ride_details_confirm_request_body">%1$s won\'t see it any more. You can ask again later.</string>
+    <string name="ride_details_confirm_request_yes">Cancel request</string>
+    <string name="ride_details_confirm_request_no">Keep request</string>
+
+    <!-- Results -->
+    <string name="ride_details_done_join">You\'re going! See you at the start.</string>
+    <string name="ride_details_done_request">Request sent.</string>
+    <string name="ride_details_done_leave">You left the ride.</string>
+    <string name="ride_details_done_withdraw">Request cancelled.</string>
+    <string name="ride_details_done_start">Ride started. Have a good one!</string>
+    <string name="ride_details_done_complete">Ride completed.</string>
+    <string name="ride_details_done_cancel">Ride cancelled.</string>
+    <string name="ride_details_share_text">Ride with me: %1$s\n%2$s\n%3$s\nFind it in The Riders app.</string>
+
+    <!-- Errors -->
+    <string name="ride_details_load_failed">Couldn\'t load this ride.</string>
+    <string name="ride_details_not_found">This ride doesn\'t exist any more.</string>
+    <string name="ride_details_retry">Try again</string>
+    <string name="ride_details_error_network">You\'re offline. Check your connection and try again.</string>
+    <string name="ride_details_error_full">This ride just filled up.</string>
+    <string name="ride_details_error_too_early">It\'s too early to start — you can start 60 min before the meet-up.</string>
+    <string name="ride_details_error_removed">The organizer removed you from this ride.</string>
+    <string name="ride_details_error_state">This ride changed. Pull to refresh.</string>
+    <string name="ride_details_error_generic">Something went wrong. Please try again.</string>
+</resources>

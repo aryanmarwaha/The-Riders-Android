@@ -345,10 +345,11 @@ class CreateRideReducer @Inject constructor() :
                 effects = listOf(CreateRideEffect.Share(draft))
             )
 
-            CreateRideIntent.OpenChatClicked -> CreateRideReduction(
-                state,
-                effects = listOf(CreateRideEffect.ChatComingSoon)
-            )
+            CreateRideIntent.ViewRideClicked -> {
+                val rideId = state.publish.rideId
+                if (rideId == null || state.publish.isUploading) CreateRideReduction(state)
+                else CreateRideReduction(state, effects = listOf(CreateRideEffect.OpenRide(rideId)))
+            }
         }
     }
 

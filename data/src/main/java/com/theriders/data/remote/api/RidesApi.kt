@@ -4,6 +4,8 @@ import com.theriders.data.remote.dto.AddRideImageRequestDto
 import com.theriders.data.remote.dto.CreateRideRequestDto
 import com.theriders.data.remote.dto.CreatedRideDto
 import com.theriders.data.remote.dto.PageDto
+import com.theriders.data.remote.dto.ParticipantDto
+import com.theriders.data.remote.dto.RideDto
 import com.theriders.data.remote.dto.RideSummaryDto
 import com.theriders.data.remote.dto.UploadTicketDto
 import com.theriders.data.remote.dto.UploadUrlRequestDto
@@ -48,4 +50,46 @@ interface RidesApi {
     /** Returns the ride object; the body isn't needed. */
     @POST("api/v1/rides/{rideId}/images")
     suspend fun addImage(@Path("rideId") rideId: String, @Body body: AddRideImageRequestDto)
+
+    // ---------------------------------------------------------------- ride details
+
+    /** Public: guests get no viewer fields. */
+    @GET("api/v1/rides/{rideId}")
+    suspend fun ride(@Path("rideId") rideId: String): RideDto
+
+    @POST("api/v1/rides/{rideId}/join")
+    suspend fun join(@Path("rideId") rideId: String): RideDto
+
+    @POST("api/v1/rides/{rideId}/leave")
+    suspend fun leave(@Path("rideId") rideId: String): RideDto
+
+    @POST("api/v1/rides/{rideId}/start")
+    suspend fun start(@Path("rideId") rideId: String): RideDto
+
+    @POST("api/v1/rides/{rideId}/complete")
+    suspend fun complete(@Path("rideId") rideId: String): RideDto
+
+    /** Cancels the ride (organizer). */
+    @DELETE("api/v1/rides/{rideId}")
+    suspend fun cancel(@Path("rideId") rideId: String): RideDto
+
+    @GET("api/v1/rides/{rideId}/participants")
+    suspend fun participants(
+        @Path("rideId") rideId: String,
+        @Query("status") status: String?,
+        @Query("cursor") cursor: String?,
+        @Query("limit") limit: Int?,
+    ): PageDto<ParticipantDto>
+
+    @POST("api/v1/rides/{rideId}/participants/{userId}/approve")
+    suspend fun approve(
+        @Path("rideId") rideId: String,
+        @Path("userId") userId: String
+    ): ParticipantDto
+
+    @POST("api/v1/rides/{rideId}/participants/{userId}/reject")
+    suspend fun reject(
+        @Path("rideId") rideId: String,
+        @Path("userId") userId: String
+    ): ParticipantDto
 }

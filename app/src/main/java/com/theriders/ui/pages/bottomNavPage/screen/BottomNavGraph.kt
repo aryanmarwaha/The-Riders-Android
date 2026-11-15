@@ -27,6 +27,7 @@ fun ColumnScope.BottomNavGraph(
     handleOpenTab: (TabType) -> Unit = {},
     onOpenLogin: () -> Unit = {},
     onOpenCreateRide: () -> Unit = {},
+    onOpenRide: (rideId: String) -> Unit = {},
     homeResults: SavedStateHandle? = null,
 ) {
     val isBottomNavGraphResolving = (bottomNavUiState is BottomNavUiState.Loading)
@@ -52,6 +53,7 @@ fun ColumnScope.BottomNavGraph(
                 modifier = modifier,
                 onOpenLogin = onOpenLogin,
                 onOpenCreateRide = onOpenCreateRide,
+                onOpenRide = onOpenRide,
                 homeResults = homeResults,
             )
         }

@@ -83,7 +83,9 @@ sealed interface CreateRideIntent : CreateRideAction {
     data object RetryFailedUploadsClicked : CreateRideIntent
     data object BackToHomeClicked : CreateRideIntent
     data object ShareClicked : CreateRideIntent
-    data object OpenChatClicked : CreateRideIntent
+
+    /** Opens the new ride's details screen (only offered once photo uploads are done). */
+    data object ViewRideClicked : CreateRideIntent
 }
 
 /** Outcomes of [CreateRideCommand]s. */

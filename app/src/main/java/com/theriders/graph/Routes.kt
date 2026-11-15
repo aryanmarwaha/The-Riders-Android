@@ -14,6 +14,10 @@ sealed interface Routes {
     /** Full-screen create-ride flow. [draftId] resumes a saved draft; null starts fresh (saved drafts are offered). */
     @Serializable
     data class CreateRide(val draftId: String? = null) : Routes
+
+    /** One ride: riders join / leave here, the organizer manages it. */
+    @Serializable
+    data class RideDetails(val rideId: String) : Routes
 }
 
 /** Set on the BottomNav entry's SavedStateHandle after a ride was published, so Home reloads its feed. */

@@ -57,6 +57,8 @@ fun RouteMap(
     onLongPress: (GeoPoint) -> Unit,
     contentDescription: String,
     modifier: Modifier = Modifier,
+    /** False = a still preview (no pan/zoom), e.g. inside a scrolling screen. */
+    interactive: Boolean = true,
 ) {
     if (LocalInspectionMode.current) {
         // Google Maps can't render in Android Studio previews: show a labelled placeholder instead.
@@ -86,12 +88,16 @@ fun RouteMap(
             )
         )
     }
-    val uiSettings = remember {
+    val uiSettings = remember(interactive) {
         MapUiSettings(
             zoomControlsEnabled = false,
             mapToolbarEnabled = false,
-            myLocationButtonEnabled = true,
-            compassEnabled = true
+            myLocationButtonEnabled = interactive,
+            compassEnabled = interactive,
+            scrollGesturesEnabled = interactive,
+            zoomGesturesEnabled = interactive,
+            rotationGesturesEnabled = interactive,
+            tiltGesturesEnabled = interactive,
         )
     }
 
@@ -131,7 +137,7 @@ fun RouteMap(
         properties = properties,
         uiSettings = uiSettings,
         onMapLoaded = { mapLoaded = true },
-        onMapLongClick = { onLongPress(GeoPoint(it.latitude, it.longitude)) },
+        onMapLongClick = { if (interactive) onLongPress(GeoPoint(it.latitude, it.longitude)) },
     ) {
         if (routePoints.isNotEmpty()) {
             Polyline(points = routePoints, color = CyberCyan, width = 12f)

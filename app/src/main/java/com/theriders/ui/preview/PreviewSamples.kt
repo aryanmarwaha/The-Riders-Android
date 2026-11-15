@@ -9,7 +9,16 @@ import com.theriders.domain.model.createride.Place
 import com.theriders.domain.model.createride.PlaceSuggestion
 import com.theriders.domain.model.createride.RideDraft
 import com.theriders.domain.model.createride.RideDraftSummary
+import com.theriders.domain.model.createride.JoinPolicy
+import com.theriders.domain.model.createride.RideVisibility
+import com.theriders.domain.model.ride.Participant
+import com.theriders.domain.model.ride.ParticipantRole
+import com.theriders.domain.model.ride.ParticipationStatus
+import com.theriders.domain.model.ride.RideDetails
 import com.theriders.domain.model.ride.RideDifficulty
+import com.theriders.domain.model.ride.RideRoute
+import com.theriders.domain.model.ride.RideWaypoint
+import com.theriders.domain.model.ride.WaypointKind
 import com.theriders.domain.model.ride.RideStatus
 import com.theriders.domain.model.ride.RideSummary
 import com.theriders.domain.model.ride.Rider
@@ -180,5 +189,90 @@ object PreviewSamples {
             Instant.now().minus(2, ChronoUnit.HOURS)
         ),
         RideDraftSummary("d2", "", "Koramangala", null, Instant.now().minus(3, ChronoUnit.DAYS)),
+    )
+
+    // ---------------------------------------------------------------- ride details
+
+    val rideDetails = RideDetails(
+        id = "r1",
+        title = "Sunday Nandi Hills run",
+        description = "Easy sunrise cruise. Regroup at Devanahalli, breakfast at the top. Full gear please, the climb gets busy after 7.",
+        status = RideStatus.SCHEDULED,
+        vehicleType = VehicleType.MOTORCYCLE,
+        difficulty = RideDifficulty.MODERATE,
+        visibility = RideVisibility.PUBLIC,
+        joinPolicy = JoinPolicy.OPEN,
+        startsAt = Instant.now().plus(2, ChronoUnit.DAYS),
+        timeZone = "Asia/Kolkata",
+        estimatedDurationMinutes = 150,
+        startedAt = null,
+        organizer = Rider("u1", "Aryan Marwaha"),
+        maxParticipants = 15,
+        participantCount = 9,
+        spotsLeft = 6,
+        ridersPreview = listOf(
+            Rider("u1", "Aryan Marwaha"),
+            Rider("u2", "Meera Kapoor"),
+            Rider("u3", "Jay Rao")
+        ),
+        isBookmarked = false,
+        route = RideRoute(
+            encodedPolyline = "",
+            distanceMeters = 61_200,
+            durationSeconds = 5_400,
+            waypoints = listOf(
+                RideWaypoint(WaypointKind.START, 13.0358, 77.5970, "Hebbal Flyover"),
+                RideWaypoint(WaypointKind.STOP, 13.2470, 77.7120, "Cafe Coffee Day, Devanahalli"),
+                RideWaypoint(WaypointKind.END, 13.3702, 77.6835, "Nandi Hills"),
+            ),
+        ),
+        images = emptyList(),
+        conversationId = null,
+        myRole = null,
+        myStatus = null,
+    )
+
+    val rideDetailsJoined = rideDetails.copy(
+        participantCount = 10,
+        spotsLeft = 5,
+        conversationId = "c1",
+        myRole = ParticipantRole.RIDER,
+        myStatus = ParticipationStatus.JOINED,
+    )
+
+    val rideDetailsOrganizer = rideDetails.copy(
+        joinPolicy = JoinPolicy.APPROVAL_REQUIRED,
+        conversationId = "c1",
+        myRole = ParticipantRole.ORGANIZER,
+        myStatus = ParticipationStatus.JOINED,
+    )
+
+    val riders = listOf(
+        Participant(
+            "u1",
+            "Aryan Marwaha",
+            ParticipantRole.ORGANIZER,
+            ParticipationStatus.JOINED,
+            null
+        ),
+        Participant("u2", "Meera Kapoor", ParticipantRole.RIDER, ParticipationStatus.JOINED, null),
+        Participant("u3", "Jay Rao", ParticipantRole.RIDER, ParticipationStatus.JOINED, null),
+    )
+
+    val joinRequests = listOf(
+        Participant(
+            "u7",
+            "Rohan Iyer",
+            ParticipantRole.RIDER,
+            ParticipationStatus.PENDING,
+            Instant.now().minus(2, ChronoUnit.HOURS)
+        ),
+        Participant(
+            "u8",
+            "Sana Qureshi",
+            ParticipantRole.RIDER,
+            ParticipationStatus.PENDING,
+            Instant.now().minus(1, ChronoUnit.DAYS)
+        ),
     )
 }
