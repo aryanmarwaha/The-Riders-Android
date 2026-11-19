@@ -98,6 +98,9 @@ fun BottomNavPage(
             onOpenRide = { rideId ->
                 navController.navigate(Routes.RideDetails(rideId)) { launchSingleTop = true }
             },
+            onOpenChat = { conversationId ->
+                navController.navigate(Routes.ChatThread(conversationId)) { launchSingleTop = true }
+            },
             homeResults = homeResults,
         )
 

@@ -1,5 +1,7 @@
 package com.theriders.data.di
 
+import com.theriders.data.chat.repository.ChatMembersRepositoryImpl
+import com.theriders.data.chat.repository.ChatRepositoryImpl
 import com.theriders.data.local.photo.DraftPhotoStoreImpl
 import com.theriders.data.remote.api.AuthApi
 import com.theriders.data.remote.api.ConversationsApi
@@ -17,6 +19,8 @@ import com.theriders.data.repository.RideDraftRepositoryImpl
 import com.theriders.data.repository.RideRepositoryImpl
 import com.theriders.data.repository.RoutesRepositoryImpl
 import com.theriders.data.repository.UserSessionRepositoryImpl
+import com.theriders.domain.chat.repository.ChatMembersRepository
+import com.theriders.domain.chat.repository.ChatRepository
 import com.theriders.domain.repository.AuthRepository
 import com.theriders.domain.repository.ConversationRepository
 import com.theriders.domain.repository.DraftPhotoStore
@@ -120,4 +124,14 @@ class ViewModelKeys {
     @Provides
     @ViewModelScoped
     fun bindRideDetailsRepository(impl: RideDetailsRepositoryImpl): RideDetailsRepository = impl
+
+    // ---------------------------------------------------------------- chat
+
+    @Provides
+    @ViewModelScoped
+    fun bindChatRepository(impl: ChatRepositoryImpl): ChatRepository = impl
+
+    @Provides
+    @ViewModelScoped
+    fun bindChatMembersRepository(impl: ChatMembersRepositoryImpl): ChatMembersRepository = impl
 }

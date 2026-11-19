@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Inbox -->
+    <string name="chat_inbox_title">Chats</string>
+    <string name="chat_search_hint">Search chats</string>
+    <string name="chat_connection_live">Live</string>
+    <string name="chat_connection_connecting">Reconnecting…</string>
+    <string name="chat_connection_offline">Offline · showing saved chats</string>
+    <string name="chat_inbox_empty_title">No chats yet</string>
+    <string name="chat_inbox_empty_body">Join or create a ride and its crew chat shows up here.</string>
+    <string name="chat_inbox_no_results">No chats match \"%s\"</string>
+    <string name="chat_inbox_login_title">Log in to chat with your crew</string>
+    <string name="chat_inbox_login_cta">Log in</string>
+    <plurals name="chat_unread_label">
+        <item quantity="one">%d unread message</item>
+        <item quantity="other">%d unread messages</item>
+    </plurals>
+    <string name="chat_unread_many">9+</string>
+    <string name="chat_archived">Archived</string>
+    <string name="chat_yesterday">Yesterday</string>
+
+    <!-- Previews (inbox rows, push, replies) -->
+    <string name="chat_preview_you">You: %s</string>
+    <string name="chat_preview_named">%1$s: %2$s</string>
+    <string name="chat_preview_deleted">Message deleted</string>
+    <plurals name="chat_preview_photos">
+        <item quantity="one">%1$s sent a photo</item>
+        <item quantity="other">%1$s sent %2$d photos</item>
+    </plurals>
+    <string name="chat_preview_ride">%1$s shared a ride: %2$s</string>
+    <string name="chat_preview_ride_unavailable">%s shared a ride</string>
+    <string name="chat_preview_photo_caption">📷 %s</string>
+    <string name="chat_preview_no_messages">No messages yet</string>
+    <string name="chat_you">You</string>
+    <string name="chat_someone">Someone</string>
+
+    <!-- Thread -->
+    <string name="chat_back">Back</string>
+    <string name="chat_info_open">Chat info</string>
+    <plurals name="chat_members_count">
+        <item quantity="one">%d member</item>
+        <item quantity="other">%d members</item>
+    </plurals>
+    <string name="chat_today">Today</string>
+    <string name="chat_composer_hint">Message</string>
+    <string name="chat_composer_archived">This chat is archived</string>
+    <string name="chat_composer_not_member">You\'re no longer in this chat</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_attach">Add photos or a ride</string>
+    <string name="chat_replying_to">Replying to %s</string>
+    <string name="chat_editing">Editing message</string>
+    <string name="chat_cancel_reply">Cancel reply</string>
+    <string name="chat_cancel_edit">Cancel edit</string>
+    <string name="chat_save_edit">Save</string>
+    <string name="chat_edited">edited</string>
+    <string name="chat_status_sending">Sending…</string>
+    <string name="chat_status_sent">Sent</string>
+    <string name="chat_status_seen">Seen</string>
+    <plurals name="chat_status_seen_by">
+        <item quantity="one">Seen by %d</item>
+        <item quantity="other">Seen by %d</item>
+    </plurals>
+    <string name="chat_status_failed">Not sent · Tap to retry</string>
+    <string name="chat_message_deleted">Message deleted</string>
+    <string name="chat_original_unavailable">Original message</string>
+    <string name="chat_ride_unavailable">Ride unavailable</string>
+    <plurals name="chat_ride_going">
+        <item quantity="one">%d going</item>
+        <item quantity="other">%d going</item>
+    </plurals>
+    <plurals name="chat_ride_spots_left">
+        <item quantity="one">%d spot left</item>
+        <item quantity="other">%d spots left</item>
+    </plurals>
+    <string name="chat_ride_view">View ride</string>
+    <string name="chat_system_ride_linked">%1$s added the ride %2$s</string>
+    <string name="chat_system_generic">%s updated the chat</string>
+    <string name="chat_typing_one">%s is typing…</string>
+    <string name="chat_typing_two">%1$s and %2$s are typing…</string>
+    <string name="chat_typing_many">Several riders are typing…</string>
+    <string name="chat_banner_connecting">Reconnecting… new messages will appear when you\'re back.</string>
+    <string name="chat_banner_offline">You\'re offline. Messages will send when you reconnect.</string>
+    <string name="chat_pinned">Pinned</string>
+    <string name="chat_pinned_counter">Pinned %1$d of %2$d</string>
+    <string name="chat_load_failed">Couldn\'t load this chat</string>
+    <string name="chat_retry">Retry</string>
+    <string name="chat_photo_n">Photo %1$d of %2$d</string>
+
+    <!-- Message actions -->
+    <string name="chat_action_reply">Reply</string>
+    <string name="chat_action_copy">Copy text</string>
+    <string name="chat_action_edit">Edit</string>
+    <string name="chat_action_edit_hint">text only</string>
+    <string name="chat_action_pin">Pin</string>
+    <string name="chat_action_unpin">Unpin</string>
+    <string name="chat_action_delete">Delete for everyone</string>
+    <string name="chat_action_delete_admin_hint">as admin</string>
+    <string name="chat_action_retry">Retry sending</string>
+    <string name="chat_action_discard">Delete from this phone</string>
+    <string name="chat_copied">Copied</string>
+    <string name="chat_delete_confirm_title">Delete this message?</string>
+    <string name="chat_delete_confirm_body">It\'s removed for everyone in the chat.</string>
+    <string name="chat_delete_confirm">Delete</string>
+    <string name="chat_cancel">Cancel</string>
+
+    <!-- Attach -->
+    <string name="chat_attach_photos">Photos</string>
+    <string name="chat_attach_ride">Share a ride</string>
+    <plurals name="chat_attach_photos_ready">
+        <item quantity="one">%d photo ready</item>
+        <item quantity="other">%d photos ready</item>
+    </plurals>
+    <string name="chat_attach_pick">Pick photos</string>
+    <string name="chat_attach_add_more">Add more photos</string>
+    <string name="chat_attach_remove_photo">Remove photo</string>
+    <string name="chat_attach_caption">CAPTION</string>
+    <string name="chat_attach_caption_optional">(optional)</string>
+    <string name="chat_attach_photos_note">Up to 10 photos. They\'re resized on your phone before sending.</string>
+    <plurals name="chat_attach_send_photos">
+        <item quantity="one">Send %d photo</item>
+        <item quantity="other">Send %d photos</item>
+    </plurals>
+    <string name="chat_attach_preparing">Preparing photos…</string>
+    <string name="chat_attach_rides_sub">Rides you organize or are going on.</string>
+    <string name="chat_attach_no_rides">No upcoming rides to share yet.</string>
+    <string name="chat_attach_share_ride">Share ride</string>
+    <string name="chat_attach_you_organize">You organize</string>
+    <string name="chat_attach_you_going">You\'re going</string>
+    <string name="chat_attach_photo_unreadable">Couldn\'t read that photo</string>
+
+    <!-- Info -->
+    <string name="chat_info_title">Chat info</string>
+    <string name="chat_info_edit">Edit</string>
+    <string name="chat_info_meta">Group · %s</string>
+    <string name="chat_info_rides">RIDES IN THIS CHAT</string>
+    <string name="chat_info_pinned">Pinned messages</string>
+    <plurals name="chat_info_members_header">
+        <item quantity="one">%d MEMBER</item>
+        <item quantity="other">%d MEMBERS</item>
+    </plurals>
+    <string name="chat_info_add_members">Add members</string>
+    <string name="chat_info_see_all">See all %d members</string>
+    <string name="chat_info_leave">Leave chat</string>
+    <string name="chat_info_archive">Archive chat for everyone</string>
+    <string name="chat_info_leave_note_owner">If you leave, the oldest admin becomes the owner.</string>
+    <string name="chat_info_leave_note">You can be added back by an admin, or by joining one of its rides.</string>
+    <string name="chat_info_manage">Manage %s</string>
+    <string name="chat_role_owner">OWNER</string>
+    <string name="chat_role_admin">ADMIN</string>
+    <string name="chat_member_make_admin">Make admin</string>
+    <string name="chat_member_make_member">Remove as admin</string>
+    <string name="chat_member_transfer">Make owner</string>
+    <string name="chat_member_remove">Remove from chat</string>
+    <string name="chat_leave_confirm_title">Leave this chat?</string>
+    <string name="chat_leave_confirm_body">You\'ll stop getting its messages.</string>
+    <string name="chat_archive_confirm_title">Archive for everyone?</string>
+    <string name="chat_archive_confirm_body">Nobody can send messages any more. This can\'t be undone.</string>
+    <string name="chat_transfer_confirm_title">Make %s the owner?</string>
+    <string name="chat_transfer_confirm_body">You\'ll become an admin.</string>
+    <string name="chat_remove_confirm_title">Remove %s?</string>
+    <string name="chat_remove_confirm_body">They\'ll stop getting this chat\'s messages.</string>
+    <string name="chat_confirm">Confirm</string>
+    <string name="chat_edit_title">Edit chat</string>
+    <string name="chat_edit_name">NAME</string>
+    <string name="chat_edit_description">DESCRIPTION</string>
+    <string name="chat_edit_picture">Change logo</string>
+    <string name="chat_edit_remove_picture">Remove logo</string>
+    <string name="chat_edit_save">Save</string>
+    <string name="chat_info_saved">Chat updated</string>
+
+    <!-- Add members -->
+    <string name="chat_add_title">Add members</string>
+    <string name="chat_add_close">Close</string>
+    <string name="chat_add_search_hint">Search riders by name</string>
+    <string name="chat_add_from_rides">FROM YOUR RIDES</string>
+    <string name="chat_add_results">RIDERS</string>
+    <string name="chat_add_rode_with">Rode %s with you</string>
+    <string name="chat_add_going_on">Going on %s</string>
+    <string name="chat_add_no_results">No riders found</string>
+    <string name="chat_add_no_suggestions">Riders you share rides with show up here. Search by name to add anyone.</string>
+    <string name="chat_add_pick">Pick riders to add</string>
+    <plurals name="chat_add_cta">
+        <item quantity="one">Add %d rider</item>
+        <item quantity="other">Add %d riders</item>
+    </plurals>
+    <string name="chat_add_remove_chip">Remove %s</string>
+    <plurals name="chat_add_done">
+        <item quantity="one">%d rider added</item>
+        <item quantity="other">%d riders added</item>
+    </plurals>
+
+    <!-- Errors -->
+    <string name="chat_error_network">No connection. Try again when you\'re back online.</string>
+    <string name="chat_error_generic">Something went wrong. Try again.</string>
+    <string name="chat_error_not_found">This chat is no longer available.</string>
+    <string name="chat_error_forbidden">You can\'t do that in this chat.</string>
+    <string name="chat_error_pin_limit">You can pin up to 10 messages.</string>
+    <string name="chat_error_member_limit">This chat is full.</string>
+    <string name="chat_error_archived">This chat is archived.</string>
+
+    <!-- Push -->
+    <string name="chat_notification_channel">Chats</string>
+    <string name="chat_notification_channel_description">New messages in your crew chats</string>
+</resources>

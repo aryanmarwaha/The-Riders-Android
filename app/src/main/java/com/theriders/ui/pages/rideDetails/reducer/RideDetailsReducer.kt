@@ -83,7 +83,7 @@ class RideDetailsReducer @Inject constructor() :
 
             RideDetailsIntent.OpenChatClicked -> RideDetailsReduction(
                 state,
-                effects = listOf(RideDetailsEffect.ChatComingSoon)
+                effects = listOfNotNull(state.ride?.conversationId?.let(RideDetailsEffect::OpenChat))
             )
 
             RideDetailsIntent.EditClicked -> RideDetailsReduction(

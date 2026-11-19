@@ -17,6 +17,7 @@ import com.theriders.R
 import com.theriders.ui.pages.bottomNavPage.BottomNavUiState
 import com.theriders.ui.pages.bottomNavPage.TabType
 import com.theriders.ui.pages.bottomNavPage.component.HomeTabComponent
+import com.theriders.ui.pages.chat.inbox.ChatInboxHost
 import com.theriders.ui.theme.TheRidersTheme
 import androidx.lifecycle.SavedStateHandle
 
@@ -28,6 +29,7 @@ fun ColumnScope.BottomNavGraph(
     onOpenLogin: () -> Unit = {},
     onOpenCreateRide: () -> Unit = {},
     onOpenRide: (rideId: String) -> Unit = {},
+    onOpenChat: (conversationId: String) -> Unit = {},
     homeResults: SavedStateHandle? = null,
 ) {
     val isBottomNavGraphResolving = (bottomNavUiState is BottomNavUiState.Loading)
@@ -55,6 +57,15 @@ fun ColumnScope.BottomNavGraph(
                 onOpenCreateRide = onOpenCreateRide,
                 onOpenRide = onOpenRide,
                 homeResults = homeResults,
+            )
+        }
+
+        // Community hosts the crew chats.
+        TabType.COMMUNITY -> {
+            ChatInboxHost(
+                onOpenConversation = onOpenChat,
+                onOpenLogin = onOpenLogin,
+                modifier = modifier,
             )
         }
 

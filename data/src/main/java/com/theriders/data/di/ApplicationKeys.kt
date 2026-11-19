@@ -8,6 +8,12 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.net.PlacesClient
+import com.theriders.data.chat.local.ChatDao
+import com.theriders.data.chat.local.ChatDatabase
+import com.theriders.data.chat.remote.ChatApi
+import com.theriders.data.chat.repository.PushRegistrationRepositoryImpl
+import com.theriders.data.chat.socket.ChatSocketClient
+import com.theriders.data.chat.sync.ChatSyncManager
 import com.theriders.data.config.MapsConfig
 import com.theriders.data.config.NetworkConfig
 import com.theriders.data.local.TheRidersDatabase
@@ -18,6 +24,8 @@ import com.theriders.data.remote.config.DefaultRemoteConfigSource
 import com.theriders.data.remote.config.RemoteConfigSource
 import com.theriders.data.remote.google.GoogleApiKeyInterceptor
 import com.theriders.data.remote.google.RoutesApi
+import com.theriders.domain.chat.repository.ChatRealtime
+import com.theriders.domain.chat.repository.PushRegistrationRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -39,6 +47,8 @@ import javax.inject.Singleton
  * - Json / OkHttpClient / Retrofit: own connection & thread pools (API, Google REST, storage uploads).
  * - Room database: one instance per process.
  * - PlacesClient: Places SDK is initialised once per process.
+ * - Chat infrastructure: the chat cache, the realtime socket / sync engine and push registration outlive screens
+ *   (WorkManager and the FCM service use them too).
  * Everything else lives in [ViewModelKeys].
  */
 @Module
@@ -156,6 +166,36 @@ class ApplicationKeys {
         )
         return Places.createClient(context)
     }
+
+    // ---------------------------------------------------------------- chat (app-scoped)
+
+    /** Chat cache: re-fetchable from the backend, so schema changes may drop it (ride drafts live elsewhere). */
+    @Provides
+    @Singleton
+    fun provideChatDatabase(@ApplicationContext context: Context): ChatDatabase =
+        Room.databaseBuilder(context, ChatDatabase::class.java, ChatDatabase.FILE_NAME)
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
+
+    @Provides
+    fun provideChatDao(database: ChatDatabase): ChatDao = database.chatDao()
+
+    @Provides
+    @Singleton
+    fun provideChatApi(retrofit: Retrofit): ChatApi = retrofit.create(ChatApi::class.java)
+
+    @Provides
+    @Singleton
+    fun bindChatRealtime(impl: ChatSyncManager): ChatRealtime = impl
+
+    @Provides
+    @Singleton
+    fun bindPushRegistrationRepository(impl: PushRegistrationRepositoryImpl): PushRegistrationRepository =
+        impl
+
+    @Provides
+    @Singleton
+    fun provideChatSocketClient(impl: ChatSocketClient.Impl): ChatSocketClient = impl
 
     companion object {
         const val CUSTOM_OK_HTTP_CLIENT_FOR_S3_UPLOADS = "storageOkHttpClientForS3Uploads"

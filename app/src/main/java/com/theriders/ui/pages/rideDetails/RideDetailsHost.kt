@@ -27,6 +27,7 @@ import com.theriders.ui.pages.rideDetails.viewModels.RideDetailsViewModel
 fun RideDetailsHost(
     onClose: () -> Unit,
     onOpenLogin: () -> Unit,
+    onOpenChat: (conversationId: String) -> Unit,
 ) {
     val viewModel: RideDetailsViewModel = hiltViewModel<RideDetailsViewModel.Impl>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -34,6 +35,7 @@ fun RideDetailsHost(
     val locale = LocalConfiguration.current.locales[0]
     val currentOnClose by rememberUpdatedState(onClose)
     val currentOnOpenLogin by rememberUpdatedState(onOpenLogin)
+    val currentOnOpenChat by rememberUpdatedState(onOpenChat)
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
@@ -64,7 +66,9 @@ fun RideDetailsHost(
                         }
                     }
 
-                RideDetailsEffect.ChatComingSoon, RideDetailsEffect.EditComingSoon ->
+                is RideDetailsEffect.OpenChat -> currentOnOpenChat(effect.conversationId)
+
+                RideDetailsEffect.EditComingSoon ->
                     Toast.makeText(context, R.string.ride_details_coming_soon, Toast.LENGTH_SHORT)
                         .show()
 

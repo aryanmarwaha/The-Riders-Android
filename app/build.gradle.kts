@@ -54,7 +54,7 @@ android {
             buildConfigField(
                 "String",
                 "API_BASE_URL",
-                "\"${project.findProperty("debug.api.baseurl") ?: "http://10.0.0.1:8081"}\""
+                "\"${project.findProperty("debug.api.baseurl") ?: "http://192.168.1.4:8081"}\""
             )
             manifestPlaceholders["usesCleartextTraffic"] = true
         }
@@ -119,8 +119,14 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
 
-    // Google Services
-//    implementation(platform(libs.firebase.bom))
+    // Google Services / Firebase (chat push)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
+
+    // Chat: Hilt-injected WorkManager workers (the factory is set up in TheRidersApplication)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
 
     // Credential Manager support
     implementation(libs.androidx.credentials)

@@ -1,12 +1,16 @@
 package com.theriders.graph
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.theriders.ui.pages.bottomNavPage.BottomNavPage
+import com.theriders.ui.pages.chat.addMembers.AddMembersHost
+import com.theriders.ui.pages.chat.info.ChatInfoHost
+import com.theriders.ui.pages.chat.thread.ChatThreadHost
 import com.theriders.ui.pages.createRide.CreateRideHost
 import com.theriders.ui.pages.login.LoginFlowHost
 import com.theriders.ui.pages.rideDetails.RideDetailsHost
@@ -16,8 +20,17 @@ fun MainNavGraph(
     startDestination: Routes,
     onCommand: () -> Unit,
     modifier: Modifier = Modifier,
+    /** A chat to open (notification tap); [onChatOpened] is called once it has been navigated to. */
+    pendingChatId: String? = null,
+    onChatOpened: () -> Unit = {},
 ) {
     val navController = rememberNavController()
+    LaunchedEffect(pendingChatId) {
+        if (pendingChatId != null) {
+            navController.navigate(Routes.ChatThread(pendingChatId)) { launchSingleTop = true }
+            onChatOpened()
+        }
+    }
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -65,7 +78,49 @@ fun MainNavGraph(
                 onClose = { navController.popBackStack() },
                 // Login pops back here afterwards; the screen reloads for the logged-in viewer.
                 onOpenLogin = { navController.navigate(Routes.Login) { launchSingleTop = true } },
+                onOpenChat = { id ->
+                    navController.navigate(Routes.ChatThread(id)) {
+                        launchSingleTop = true
+                    }
+                },
             )
+        }
+        composable<Routes.ChatThread> {
+            ChatThreadHost(
+                onClose = { navController.popBackStack() },
+                onOpenInfo = { id ->
+                    navController.navigate(Routes.ChatInfo(id)) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenRide = { rideId ->
+                    navController.navigate(Routes.RideDetails(rideId)) {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+        composable<Routes.ChatInfo> {
+            ChatInfoHost(
+                onClose = { navController.popBackStack() },
+                // Left the chat: drop the thread too and go back to where it was opened from.
+                onLeftChat = {
+                    if (!navController.popBackStack<Routes.ChatThread>(inclusive = true)) navController.popBackStack()
+                },
+                onOpenRide = { rideId ->
+                    navController.navigate(Routes.RideDetails(rideId)) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenAddMembers = { id ->
+                    navController.navigate(Routes.ChatAddMembers(id)) {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+        composable<Routes.ChatAddMembers> {
+            AddMembersHost(onClose = { navController.popBackStack() })
         }
     }
 }

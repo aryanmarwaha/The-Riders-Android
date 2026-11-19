@@ -18,6 +18,18 @@ sealed interface Routes {
     /** One ride: riders join / leave here, the organizer manages it. */
     @Serializable
     data class RideDetails(val rideId: String) : Routes
+
+    /** One chat conversation (inbox row, ride details "Open", notification tap). */
+    @Serializable
+    data class ChatThread(val conversationId: String) : Routes
+
+    /** Chat info & members. */
+    @Serializable
+    data class ChatInfo(val conversationId: String) : Routes
+
+    /** Add riders to a chat (owner / admin). */
+    @Serializable
+    data class ChatAddMembers(val conversationId: String) : Routes
 }
 
 /** Set on the BottomNav entry's SavedStateHandle after a ride was published, so Home reloads its feed. */

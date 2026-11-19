@@ -9,7 +9,7 @@ sealed interface RideDetailsEffect {
     data object OpenLogin : RideDetailsEffect
     data class Share(val ride: RideDetails) : RideDetailsEffect
     data class OpenMaps(val ride: RideDetails) : RideDetailsEffect
-    data object ChatComingSoon : RideDetailsEffect
+    data class OpenChat(val conversationId: String) : RideDetailsEffect
     data object EditComingSoon : RideDetailsEffect
 
     /** Short confirmation after an action ("You're going", "Request sent", …). */
