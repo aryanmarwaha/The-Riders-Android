@@ -30,8 +30,34 @@ sealed interface Routes {
     /** Add riders to a chat (owner / admin). */
     @Serializable
     data class ChatAddMembers(val conversationId: String) : Routes
+
+    // ---------------------------------------------------------------- profile / my account
+
+    @Serializable
+    data object EditProfile : Routes
+
+    @Serializable
+    data object Garage : Routes
+
+    /** Add ([bikeId] null) or edit a bike. */
+    @Serializable
+    data class GarageBike(val bikeId: String? = null) : Routes
+
+    /** [tab] is a `MyRidesTab` name: UPCOMING, PAST or SAVED. */
+    @Serializable
+    data class MyRides(val tab: String = "UPCOMING") : Routes
+
+    @Serializable
+    data object Settings : Routes
+
+    @Serializable
+    data object NotificationSettings : Routes
+
+    /** Another rider's public profile (ride details, chat members, add-members rows). */
+    @Serializable
+    data class RiderProfile(val userId: String) : Routes
 }
 
-/** Set on the BottomNav entry's SavedStateHandle after a ride was published, so Home reloads its feed. */
+/** Set on the BottomNav entry's SavedStateHandle after a ride was published, so the Rides tab reloads its feed. */
 const val RIDE_CREATED_RESULT_KEY = "rideCreated"
 

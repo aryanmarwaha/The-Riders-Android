@@ -30,6 +30,7 @@ data class ChatConversationEntity(
     @ColumnInfo(name = "last_activity_at") val lastActivityAt: Long,
     @ColumnInfo(name = "messages_in_sync") val messagesInSync: Boolean = false,
     @ColumnInfo(name = "reached_start") val reachedStart: Boolean = false,
+    @ColumnInfo(name = "muted_until") val mutedUntil: Long? = null,
 )
 
 /**

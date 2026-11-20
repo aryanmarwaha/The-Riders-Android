@@ -45,9 +45,9 @@ import com.theriders.domain.model.ride.WaypointKind
 import com.theriders.ui.pages.createRide.component.CardSurface
 import com.theriders.ui.pages.createRide.component.CreateRideText
 import com.theriders.ui.pages.createRide.component.RouteMap
-import com.theriders.ui.pages.home.component.RiderAvatarStack
-import com.theriders.ui.pages.home.mapper.HomeUiMapper
-import com.theriders.ui.pages.home.model.AvatarUiModel
+import com.theriders.ui.pages.rides.component.RiderAvatarStack
+import com.theriders.ui.pages.rides.mapper.RidesUiMapper
+import com.theriders.ui.pages.rides.model.AvatarUiModel
 import com.theriders.ui.pages.rideDetails.mapper.RideDetailsUiMapper
 import com.theriders.ui.preview.PreviewSamples
 import com.theriders.ui.theme.TheRidersTheme
@@ -132,11 +132,16 @@ fun RideStatsRow(ride: RideDetails, modifier: Modifier = Modifier) {
 
 /** Organizer's avatar, name and how joining works (riders' view). */
 @Composable
-fun OrganizerRow(ride: RideDetails, modifier: Modifier = Modifier) {
+fun OrganizerRow(ride: RideDetails, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val resources = LocalContext.current.resources
     val name = RideDetailsUiMapper.organizerName(ride, resources)
     Row(
-        modifier,
+        modifier.then(
+            if (onClick != null) Modifier.clickable(
+                role = Role.Button,
+                onClick = onClick
+            ) else Modifier
+        ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -167,13 +172,14 @@ fun RidersCard(
     expanded: Boolean,
     onToggleExpanded: () -> Unit,
     modifier: Modifier = Modifier,
+    onRiderClick: (userId: String) -> Unit = {},
 ) {
     val resources = LocalContext.current.resources
     val avatars = ride.ridersPreview.map {
         AvatarUiModel(
             it.userId,
-            HomeUiMapper.initials(it.displayName),
-            abs(it.userId.hashCode()) % HomeUiMapper.AVATAR_COLOR_COUNT
+            RidesUiMapper.initials(it.displayName),
+            abs(it.userId.hashCode()) % RidesUiMapper.AVATAR_COLOR_COUNT
         )
     }
     val shown = if (expanded) riders else riders.take(COLLAPSED_RIDERS)
@@ -247,7 +253,8 @@ fun RidersCard(
                         if (index > 0) HorizontalDivider(color = GraphiteSlate)
                         RiderRow(
                             rider,
-                            isMe = ride.isOrganizer && rider.role == ParticipantRole.ORGANIZER
+                            isMe = ride.isOrganizer && rider.role == ParticipantRole.ORGANIZER,
+                            onClick = { onRiderClick(rider.userId) },
                         )
                     }
                 }
@@ -259,13 +266,19 @@ fun RidersCard(
 private const val COLLAPSED_RIDERS = 5
 
 @Composable
-private fun RiderRow(rider: Participant, isMe: Boolean) {
+private fun RiderRow(rider: Participant, isMe: Boolean, onClick: () -> Unit) {
     val name = rider.displayName?.takeIf { it.isNotBlank() }
         ?: stringResource(R.string.ride_details_rider_unnamed)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp),
+            .heightIn(min = 56.dp)
+            .then(
+                if (isMe) Modifier else Modifier.clickable(
+                    role = Role.Button,
+                    onClick = onClick
+                )
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -297,7 +310,7 @@ fun Avatar(userId: String, name: String, size: Int, modifier: Modifier = Modifie
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            HomeUiMapper.initials(name),
+            RidesUiMapper.initials(name),
             style = CreateRideText.label.copy(
                 color = Color.White,
                 fontSize = (size / 3).sp,

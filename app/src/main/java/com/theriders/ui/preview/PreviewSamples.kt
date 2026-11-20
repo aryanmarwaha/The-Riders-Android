@@ -23,8 +23,8 @@ import com.theriders.domain.model.ride.RideStatus
 import com.theriders.domain.model.ride.RideSummary
 import com.theriders.domain.model.ride.Rider
 import com.theriders.domain.model.ride.VehicleType
-import com.theriders.ui.pages.home.model.AvatarUiModel
-import com.theriders.ui.pages.home.model.RideCardUiModel
+import com.theriders.ui.pages.rides.model.AvatarUiModel
+import com.theriders.ui.pages.rides.model.RideCardUiModel
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime

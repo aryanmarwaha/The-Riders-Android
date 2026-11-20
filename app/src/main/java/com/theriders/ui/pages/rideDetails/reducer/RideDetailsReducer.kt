@@ -81,6 +81,16 @@ class RideDetailsReducer @Inject constructor() :
                         ?.let { RideDetailsEffect.OpenMaps(it) })
                 )
 
+            // Profiles need login.
+            is RideDetailsIntent.RiderClicked -> RideDetailsReduction(
+                state,
+                effects = listOf(
+                    if (state.isGuest) RideDetailsEffect.OpenLogin else RideDetailsEffect.OpenRider(
+                        intent.userId
+                    )
+                ),
+            )
+
             RideDetailsIntent.OpenChatClicked -> RideDetailsReduction(
                 state,
                 effects = listOfNotNull(state.ride?.conversationId?.let(RideDetailsEffect::OpenChat))

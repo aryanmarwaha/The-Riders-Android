@@ -6,6 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -229,6 +230,13 @@ private fun InfoBody(
             }
         }
 
+        if (conversation.myRole != null) MuteRow(
+            conversation.isMuted(java.time.Instant.now()),
+            enabled = !state.isBusy
+        ) {
+            onIntent(ChatInfoIntent.MuteToggled(it))
+        }
+
         MembersSection(state, onIntent)
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -383,6 +391,7 @@ private fun MembersSection(state: ChatInfoState, onIntent: (ChatInfoIntent) -> U
                                 member.userId == state.viewerId
                             ).isNotEmpty(),
                     onManage = { onIntent(ChatInfoIntent.MemberMenuClicked(member.userId)) },
+                    onOpen = { onIntent(ChatInfoIntent.MemberClicked(member.userId)) },
                 )
                 if (index < shown.lastIndex) HorizontalDivider(color = GraphiteSlate)
             }
@@ -411,12 +420,19 @@ private fun MemberRow(
     member: ChatMember,
     isSelf: Boolean,
     canManage: Boolean,
-    onManage: () -> Unit
+    onManage: () -> Unit,
+    onOpen: () -> Unit = {},
 ) {
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 60.dp)
+            .then(
+                if (isSelf) Modifier else Modifier.clickable(
+                    role = androidx.compose.ui.semantics.Role.Button,
+                    onClick = onOpen
+                )
+            )
             .padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -762,5 +778,46 @@ private fun EditChatPreview() {
                 onIntent = {},
                 onPickPicture = {})
         }
+    }
+}
+
+/** "Mute notifications": silences this chat's pushes until turned back on. */
+@Composable
+private fun MuteRow(muted: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 60.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(KuroiBlack)
+            .toggleable(
+                value = muted,
+                enabled = enabled,
+                role = androidx.compose.ui.semantics.Role.Switch,
+                onValueChange = onChange,
+            )
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.chat_info_mute), style = ChatText.body)
+            Text(
+                stringResource(if (muted) R.string.chat_info_mute_on else R.string.chat_info_mute_off),
+                style = ChatText.small,
+            )
+        }
+        androidx.compose.material3.Switch(
+            checked = muted,
+            onCheckedChange = null,
+            enabled = enabled,
+            colors = androidx.compose.material3.SwitchDefaults.colors(
+                checkedThumbColor = ObsidianBlack,
+                checkedTrackColor = CyberCyan,
+                uncheckedThumbColor = SteelGray,
+                uncheckedTrackColor = KuroiBlack,
+                uncheckedBorderColor = GraphiteSlate,
+            ),
+        )
     }
 }

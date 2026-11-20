@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.theriders.domain.chat.usecase.ObserveChatConnectionUseCase
 import com.theriders.domain.chat.usecase.ObserveInboxUseCase
 import com.theriders.domain.chat.usecase.RefreshInboxUseCase
+import com.theriders.domain.chat.usecase.MarkNotificationPermissionAskedUseCase
+import com.theriders.domain.chat.usecase.ShouldAskNotificationPermissionUseCase
 import com.theriders.domain.common.DomainResult
 import com.theriders.domain.model.session.SessionState
 import com.theriders.domain.usecase.session.ObserveSessionStateUseCase
@@ -39,6 +41,8 @@ interface ChatInboxViewModel {
         private val refreshInbox: RefreshInboxUseCase,
         private val observeConnection: ObserveChatConnectionUseCase,
         private val observeSessionState: ObserveSessionStateUseCase,
+        private val shouldAskNotificationPermission: ShouldAskNotificationPermissionUseCase,
+        private val markNotificationPermissionAsked: MarkNotificationPermissionAskedUseCase,
     ) : ViewModel(), ChatInboxViewModel {
 
         private val state = MutableStateFlow(ChatInboxState())
@@ -70,6 +74,9 @@ interface ChatInboxViewModel {
                     )
                 }
             }
+            viewModelScope.launch {
+                dispatch(ChatInboxResult.NotificationPromptLoaded(shouldAskNotificationPermission()))
+            }
             dispatch(ChatInboxIntent.Opened)
         }
 
@@ -88,6 +95,8 @@ interface ChatInboxViewModel {
                     val error = (refreshInbox() as? DomainResult.Failure)?.error
                     dispatch(ChatInboxResult.Refreshed(error))
                 }
+
+                ChatInboxCommand.MarkNotificationPromptShown -> viewModelScope.launch { markNotificationPermissionAsked() }
             }
         }
 

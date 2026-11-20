@@ -34,7 +34,11 @@ data class Conversation(
     val pinnedMessageIds: List<String>,
     val lastMessage: Message?,
     val lastActivityAt: Instant,
-)
+    /** The viewer silenced pushes for this chat until then; null = not muted. */
+    val mutedUntil: Instant? = null,
+) {
+    fun isMuted(now: Instant): Boolean = mutedUntil?.isAfter(now) == true
+}
 
 /** A rider as shown in chat (sender, actor, member). */
 data class ChatUserRef(

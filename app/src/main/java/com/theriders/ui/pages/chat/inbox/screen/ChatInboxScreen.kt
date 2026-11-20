@@ -70,9 +70,11 @@ fun ChatInboxScreen(
     modifier: Modifier = Modifier,
     now: Instant = Instant.now(),
 ) {
-    Column(modifier
-        .fillMaxSize()
-        .background(ObsidianBlack)) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(ObsidianBlack)
+    ) {
         Column(
             Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 10.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -113,9 +115,11 @@ fun ChatInboxScreen(
                         ), null
                     )
 
-                    else -> LazyColumn(Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 8.dp)) {
+                    else -> LazyColumn(
+                        Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 8.dp)
+                    ) {
                         items(visible, key = { it.id }) { conversation ->
                             InboxRow(
                                 conversation,

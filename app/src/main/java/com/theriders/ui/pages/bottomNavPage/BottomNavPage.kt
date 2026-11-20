@@ -51,7 +51,7 @@ fun BottomNavPage(
     onCommand: () -> Unit,
     navController: NavController,
     /** This destination's SavedStateHandle: screens opened from here post results into it (e.g. ride created). */
-    homeResults: SavedStateHandle? = null,
+    ridesResults: SavedStateHandle? = null,
 ) {
     val viewModel: BottomNavViewModel = hiltViewModel<BottomNavViewModel.Impl>()
     val bottomNavUiState by viewModel.bottomNavUiState.collectAsStateWithLifecycle()
@@ -101,7 +101,8 @@ fun BottomNavPage(
             onOpenChat = { conversationId ->
                 navController.navigate(Routes.ChatThread(conversationId)) { launchSingleTop = true }
             },
-            homeResults = homeResults,
+            onNavigate = { route -> navController.navigate(route) { launchSingleTop = true } },
+            ridesResults = ridesResults,
         )
 
         BottomNavBar(

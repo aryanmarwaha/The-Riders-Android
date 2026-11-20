@@ -18,6 +18,9 @@ sealed interface RideDetailsIntent : RideDetailsAction {
     data object OpenChatClicked : RideDetailsIntent
     data object RidersExpandToggled : RideDetailsIntent
 
+    /** Organizer row or a rider in the list: open their public profile. */
+    data class RiderClicked(val userId: String) : RideDetailsIntent
+
     // Rider
     data object JoinClicked : RideDetailsIntent
     data object LeaveClicked : RideDetailsIntent

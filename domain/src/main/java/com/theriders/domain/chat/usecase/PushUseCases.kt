@@ -27,3 +27,16 @@ class HandleChatPushUseCase @Inject constructor(
         return conversationId == null || !realtime.isShowing(conversationId)
     }
 }
+
+/** True until the notification permission prompt has been shown once on this phone. */
+class ShouldAskNotificationPermissionUseCase @Inject constructor(
+    private val prompts: com.theriders.domain.chat.repository.NotificationPromptRepository,
+) {
+    suspend operator fun invoke(): Boolean = !prompts.wasAsked()
+}
+
+class MarkNotificationPermissionAskedUseCase @Inject constructor(
+    private val prompts: com.theriders.domain.chat.repository.NotificationPromptRepository,
+) {
+    suspend operator fun invoke() = prompts.markAsked()
+}

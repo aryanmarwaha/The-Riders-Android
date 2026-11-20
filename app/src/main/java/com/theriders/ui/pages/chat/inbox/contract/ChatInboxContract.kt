@@ -18,6 +18,8 @@ data class ChatInboxState(
     val isGuest: Boolean = true,
     val sessionKnown: Boolean = false,
     val isRefreshing: Boolean = false,
+    /** The notification permission was never asked for on this phone (stored, so it is asked only once). */
+    val notificationPromptPending: Boolean = false,
 ) {
     val visible: List<Conversation>
         get() = query.trim().let { q ->
@@ -38,6 +40,9 @@ sealed interface ChatInboxIntent : ChatInboxAction {
     data class QueryChanged(val query: String) : ChatInboxIntent
     data class ConversationClicked(val conversationId: String) : ChatInboxIntent
     data object LoginClicked : ChatInboxIntent
+
+    /** The host is showing the system permission prompt now: remember it. */
+    data object NotificationPromptShown : ChatInboxIntent
 }
 
 sealed interface ChatInboxResult : ChatInboxAction {
@@ -45,10 +50,12 @@ sealed interface ChatInboxResult : ChatInboxAction {
     data class ConnectionChanged(val connection: ConnectionState) : ChatInboxResult
     data class SessionChanged(val isGuest: Boolean) : ChatInboxResult
     data class Refreshed(val error: RemoteError?) : ChatInboxResult
+    data class NotificationPromptLoaded(val pending: Boolean) : ChatInboxResult
 }
 
 sealed interface ChatInboxCommand {
     data object Refresh : ChatInboxCommand
+    data object MarkNotificationPromptShown : ChatInboxCommand
 }
 
 sealed interface ChatInboxEffect {

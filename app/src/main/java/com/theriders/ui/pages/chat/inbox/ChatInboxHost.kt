@@ -9,9 +9,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -20,6 +17,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.theriders.ui.pages.chat.common.ChatFormat
 import com.theriders.ui.pages.chat.inbox.contract.ChatInboxEffect
+import com.theriders.ui.pages.chat.inbox.contract.ChatInboxIntent
 import com.theriders.ui.pages.chat.inbox.screen.ChatInboxScreen
 import com.theriders.ui.pages.chat.inbox.viewModels.ChatInboxViewModel
 
@@ -38,15 +36,15 @@ fun ChatInboxHost(
 
     val permissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    var askedForNotifications by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(state.isGuest) {
-        if (!state.isGuest && !askedForNotifications && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+    // Asked at most once per install: the ViewModel stores that the prompt was shown.
+    LaunchedEffect(state.isGuest, state.notificationPromptPending) {
+        if (!state.isGuest && state.notificationPromptPending && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(
                 context,
                 Manifest.permission.POST_NOTIFICATIONS
             ) != PackageManager.PERMISSION_GRANTED
         ) {
-            askedForNotifications = true
+            viewModel.handleIntent(ChatInboxIntent.NotificationPromptShown)
             permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }

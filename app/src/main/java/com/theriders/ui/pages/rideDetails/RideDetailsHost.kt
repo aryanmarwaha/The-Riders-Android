@@ -28,6 +28,7 @@ fun RideDetailsHost(
     onClose: () -> Unit,
     onOpenLogin: () -> Unit,
     onOpenChat: (conversationId: String) -> Unit,
+    onOpenRider: (userId: String) -> Unit = {},
 ) {
     val viewModel: RideDetailsViewModel = hiltViewModel<RideDetailsViewModel.Impl>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -36,6 +37,7 @@ fun RideDetailsHost(
     val currentOnClose by rememberUpdatedState(onClose)
     val currentOnOpenLogin by rememberUpdatedState(onOpenLogin)
     val currentOnOpenChat by rememberUpdatedState(onOpenChat)
+    val currentOnOpenRider by rememberUpdatedState(onOpenRider)
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
@@ -67,6 +69,7 @@ fun RideDetailsHost(
                     }
 
                 is RideDetailsEffect.OpenChat -> currentOnOpenChat(effect.conversationId)
+                is RideDetailsEffect.OpenRider -> currentOnOpenRider(effect.userId)
 
                 RideDetailsEffect.EditComingSoon ->
                     Toast.makeText(context, R.string.ride_details_coming_soon, Toast.LENGTH_SHORT)

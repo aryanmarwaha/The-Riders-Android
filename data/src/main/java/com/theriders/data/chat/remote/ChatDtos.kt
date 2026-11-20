@@ -19,7 +19,12 @@ data class ChatConversationDto(
     val lastMessage: ChatMessageDto? = null,
     val lastActivityAt: String? = null,
     val createdAt: String? = null,
+    val mutedUntil: String? = null,
 )
+
+/** `PATCH /conversations/{id}/me`: the viewer's own settings. Null [mutedUntil] unmutes. */
+@Serializable
+data class MyMembershipSettingsDto(val mutedUntil: String? = null)
 
 @Serializable
 data class ChatUserDto(

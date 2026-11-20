@@ -53,6 +53,10 @@ sealed interface ChatInfoIntent : ChatInfoAction {
     data class RideClicked(val rideId: String) : ChatInfoIntent
     data object PinnedClicked : ChatInfoIntent
     data object AddMembersClicked : ChatInfoIntent
+    data class MuteToggled(val muted: Boolean) : ChatInfoIntent
+
+    /** Tap on a member row: open their profile. */
+    data class MemberClicked(val userId: String) : ChatInfoIntent
 
     data object EditClicked : ChatInfoIntent
     data class EditTitleChanged(val title: String) : ChatInfoIntent
@@ -79,6 +83,7 @@ sealed interface ChatInfoResult : ChatInfoAction {
     data class RidesLoaded(val rides: List<RideSummary>) : ChatInfoResult
     data class EditSaved(val error: RemoteError?) : ChatInfoResult
     data class MemberActionDone(val error: RemoteError?) : ChatInfoResult
+    data class MuteDone(val error: RemoteError?) : ChatInfoResult
     data class LeftOrArchived(val left: Boolean, val error: RemoteError?) : ChatInfoResult
 }
 
@@ -92,6 +97,7 @@ sealed interface ChatInfoCommand {
     ) : ChatInfoCommand
 
     data class Leave(val conversationId: String) : ChatInfoCommand
+    data class SetMuted(val conversationId: String, val muted: Boolean) : ChatInfoCommand
     data class Archive(val conversationId: String) : ChatInfoCommand
 }
 
@@ -100,6 +106,7 @@ sealed interface ChatInfoEffect {
     data object LeftChat : ChatInfoEffect
     data class OpenRide(val rideId: String) : ChatInfoEffect
     data class OpenAddMembers(val conversationId: String) : ChatInfoEffect
+    data class OpenRider(val userId: String) : ChatInfoEffect
     data object Saved : ChatInfoEffect
     data class ShowError(val error: RemoteError) : ChatInfoEffect
 }

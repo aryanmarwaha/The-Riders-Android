@@ -52,6 +52,16 @@ class ChatInboxReducer @Inject constructor() :
                 else InboxReduction(next)
             }
 
+            ChatInboxIntent.NotificationPromptShown ->
+                if (!state.notificationPromptPending) InboxReduction(state)
+                else InboxReduction(
+                    state.copy(notificationPromptPending = false),
+                    commands = listOf(ChatInboxCommand.MarkNotificationPromptShown),
+                )
+
+            is ChatInboxResult.NotificationPromptLoaded ->
+                InboxReduction(state.copy(notificationPromptPending = action.pending))
+
             is ChatInboxResult.Refreshed -> InboxReduction(
                 state.copy(isRefreshing = false),
                 // Offline is already shown by the connection pill; only surface other failures.

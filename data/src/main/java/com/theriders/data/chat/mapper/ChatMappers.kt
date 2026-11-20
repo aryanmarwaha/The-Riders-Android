@@ -71,6 +71,7 @@ internal class ChatMapper(private val json: Json) {
             lastActivityAt = parseMillis(dto.lastActivityAt) ?: existing?.lastActivityAt ?: 0L,
             messagesInSync = existing?.messagesInSync ?: false,
             reachedStart = existing?.reachedStart ?: false,
+            mutedUntil = parseMillis(dto.mutedUntil),
         )
 
     /** A realtime `conversation.updated` payload carries no viewer fields: keep role / unread / last message. */
@@ -93,6 +94,7 @@ internal class ChatMapper(private val json: Json) {
             lastActivityAt = parseMillis(dto.lastActivityAt) ?: existing?.lastActivityAt ?: 0L,
             messagesInSync = existing?.messagesInSync ?: false,
             reachedStart = existing?.reachedStart ?: false,
+            mutedUntil = existing?.mutedUntil,
         )
 
     fun message(dto: ChatMessageDto): ChatMessageEntity = ChatMessageEntity(
@@ -183,6 +185,7 @@ internal class ChatMapper(private val json: Json) {
                     last?.createdAt?.toEpochMilli() ?: 0L
                 )
             ),
+            mutedUntil = entity.mutedUntil?.let(Instant::ofEpochMilli),
         )
     }
 

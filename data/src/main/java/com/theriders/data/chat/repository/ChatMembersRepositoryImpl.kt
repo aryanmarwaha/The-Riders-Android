@@ -4,6 +4,7 @@ import com.theriders.data.chat.mapper.parseMillis
 import com.theriders.data.chat.remote.AddMembersRequestDto
 import com.theriders.data.chat.remote.ChangeRoleRequestDto
 import com.theriders.data.chat.remote.ChatApi
+import com.theriders.data.chat.remote.MyMembershipSettingsDto
 import com.theriders.data.chat.sync.ChatRemoteSync
 import com.theriders.data.chat.sync.ChatStore
 import com.theriders.data.remote.error.RemoteErrorMapper
@@ -45,6 +46,13 @@ class ChatMembersRepositoryImpl @Inject constructor(
             ?.let { store.updateMemberCount(conversationId, it.memberCount + added.size) }
         added.size
     }
+
+    override suspend fun setMuted(conversationId: String, until: Instant?): RemoteOutcome<Unit> =
+        io {
+            val saved =
+                api.updateMySettings(conversationId, MyMembershipSettingsDto(until?.toString()))
+            store.dao.setMutedUntil(conversationId, parseMillis(saved.mutedUntil))
+        }
 
     override suspend fun removeMember(conversationId: String, userId: String): RemoteOutcome<Unit> =
         io {

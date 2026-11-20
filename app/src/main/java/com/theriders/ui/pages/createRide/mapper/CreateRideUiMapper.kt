@@ -17,8 +17,8 @@ import com.theriders.domain.model.ride.RideStatus
 import com.theriders.domain.model.ride.RideSummary
 import com.theriders.domain.model.ride.Rider
 import com.theriders.domain.model.ride.VehicleType
-import com.theriders.ui.pages.home.mapper.HomeUiMapper
-import com.theriders.ui.pages.home.model.RideCardUiModel
+import com.theriders.ui.pages.rides.mapper.RidesUiMapper
+import com.theriders.ui.pages.rides.model.RideCardUiModel
 import java.text.DecimalFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -221,7 +221,7 @@ object CreateRideUiMapper {
             isBookmarked = false,
             myParticipationStatus = null,
         )
-        return HomeUiMapper.rideCard(
+        return RidesUiMapper.rideCard(
             summary,
             isBookmarkPending = true,
             resources = resources,

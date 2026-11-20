@@ -38,6 +38,9 @@ abstract class ChatDao {
     @Query("UPDATE chat_conversations SET reached_start = :reached WHERE id = :id")
     abstract suspend fun setReachedStart(id: String, reached: Boolean)
 
+    @Query("UPDATE chat_conversations SET muted_until = :mutedUntil WHERE id = :id")
+    abstract suspend fun setMutedUntil(id: String, mutedUntil: Long?)
+
     @Query("UPDATE chat_conversations SET unread_count = 0 WHERE id = :id")
     abstract suspend fun clearUnread(id: String)
 

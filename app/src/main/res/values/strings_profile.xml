@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Profile tab -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_settings">Settings</string>
+    <string name="profile_back">Back</string>
+    <string name="profile_unnamed">Rider</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_verified_rider">Verified rider</string>
+    <string name="profile_member_since">Riding with The Riders since %1$s</string>
+    <string name="profile_guest_title">Your rider profile</string>
+    <string name="profile_guest_body">Log in to set up your profile, add your bike and keep track of your rides and crew.</string>
+    <string name="profile_guest_login">Log in</string>
+    <string name="profile_garage_label">My garage</string>
+    <string name="profile_garage_add">Add your bike</string>
+    <string name="profile_garage_add_hint">Riders see it on your profile</string>
+    <string name="profile_my_rides">My rides</string>
+    <string name="profile_saved_rides">Saved rides</string>
+    <string name="profile_account_settings">Account &amp; settings</string>
+    <plurals name="profile_upcoming_count">
+        <item quantity="one">%1$d upcoming</item>
+        <item quantity="other">%1$d upcoming</item>
+    </plurals>
+
+    <!-- Stats -->
+    <string name="profile_stat_rides">Rides</string>
+    <string name="profile_stat_km">km ridden</string>
+    <string name="profile_stat_crew">Crew</string>
+    <string name="profile_stat_explain">what this counts</string>
+    <string name="profile_stats_title">What your numbers mean</string>
+    <string name="profile_stats_rides_body">Rides on The Riders you finished, as a rider or organizer. Cancelled rides don’t count.</string>
+    <string name="profile_stats_km_body">The planned route distance of those finished rides.</string>
+    <string name="profile_stats_km_note">Only rides that were marked complete count</string>
+    <string name="profile_stats_crew_body">Different riders you finished at least one ride with on The Riders. Riding with someone again doesn’t count twice.</string>
+    <plurals name="profile_stats_top_co_rider">
+        <item quantity="one">Most ridden with: %1$s · %2$d ride</item>
+        <item quantity="other">Most ridden with: %1$s · %2$d rides</item>
+    </plurals>
+
+    <!-- Edit profile -->
+    <string name="profile_edit_title">Edit profile</string>
+    <string name="profile_edit_change_cover">Change cover</string>
+    <string name="profile_edit_change_photo">Change profile photo</string>
+    <string name="profile_edit_remove_photo">Remove photo</string>
+    <string name="profile_edit_remove_cover">Remove cover</string>
+    <string name="profile_edit_save">Save</string>
+    <string name="profile_edit_saved">Profile updated</string>
+    <string name="profile_field_display_name">Display name</string>
+    <string name="profile_field_display_name_hint">Shown on rides, chats and your profile</string>
+    <string name="profile_field_display_name_error">Use 2 to 50 characters</string>
+    <string name="profile_field_first_name">First name</string>
+    <string name="profile_field_last_name">Last name</string>
+    <string name="profile_field_username">Username</string>
+    <string name="profile_field_username_placeholder">yourname</string>
+    <string name="profile_field_home_city">Home city</string>
+    <string name="profile_field_home_city_placeholder">e.g. Bengaluru</string>
+    <string name="profile_field_bio">Bio</string>
+    <string name="profile_field_bio_placeholder">What do you ride, and when?</string>
+    <string name="profile_username_rules">%1$d to %2$d characters: letters, numbers, _ and .</string>
+    <string name="profile_username_checking">Checking…</string>
+    <string name="profile_username_available">Available</string>
+    <string name="profile_username_taken">That username is taken</string>
+    <string name="profile_username_reserved">That username is reserved</string>
+    <string name="profile_username_invalid">That username isn’t allowed</string>
+    <string name="profile_username_cleared">Your username will be removed</string>
+
+    <!-- Garage -->
+    <string name="profile_garage_title">My garage</string>
+    <string name="profile_garage_primary">Primary</string>
+    <string name="profile_garage_add_bike">Add bike</string>
+    <string name="profile_garage_empty_title">No bikes yet</string>
+    <string name="profile_garage_empty_body">Add the bike you ride most. It shows on your profile.</string>
+    <string name="profile_bike_add_title">Add a bike</string>
+    <string name="profile_bike_edit_title">Edit bike</string>
+    <string name="profile_bike_type">Type</string>
+    <string name="profile_bike_type_motorcycle">Motorcycle</string>
+    <string name="profile_bike_type_bicycle">Bicycle</string>
+    <string name="profile_bike_make">Make</string>
+    <string name="profile_bike_make_placeholder">e.g. Royal Enfield</string>
+    <string name="profile_bike_model">Model</string>
+    <string name="profile_bike_model_placeholder">e.g. Himalayan 450</string>
+    <string name="profile_bike_year">Year</string>
+    <string name="profile_bike_year_error">Between %1$d and %2$d</string>
+    <string name="profile_bike_colour">Colour</string>
+    <string name="profile_bike_style">Style</string>
+    <string name="profile_bike_primary">Primary bike</string>
+    <string name="profile_bike_primary_hint">Shown on your profile</string>
+    <string name="profile_bike_primary_locked">To change it, make another bike primary</string>
+    <string name="profile_bike_add_cta">Add bike</string>
+    <string name="profile_bike_save_cta">Save</string>
+    <string name="profile_bike_remove">Remove bike</string>
+    <string name="profile_bike_remove_title">Remove this bike?</string>
+    <string name="profile_bike_remove_body">It disappears from your garage.</string>
+    <string name="profile_bike_remove_body_primary">It disappears from your garage, and your oldest other bike becomes primary.</string>
+    <string name="profile_style_street">Street</string>
+    <string name="profile_style_sport">Sport</string>
+    <string name="profile_style_touring">Touring</string>
+    <string name="profile_style_adventure">Adventure</string>
+    <string name="profile_style_cruiser">Cruiser</string>
+    <string name="profile_style_off_road">Off-road</string>
+    <string name="profile_style_road">Road</string>
+    <string name="profile_style_gravel">Gravel</string>
+    <string name="profile_style_mountain">Mountain</string>
+    <string name="profile_style_city">City</string>
+    <string name="profile_style_e_bike">E-bike</string>
+
+    <!-- My rides -->
+    <string name="profile_rides_upcoming">Upcoming</string>
+    <string name="profile_rides_past">Past</string>
+    <string name="profile_rides_saved">Saved</string>
+    <string name="profile_rides_role_all">All</string>
+    <string name="profile_rides_role_organizing">Organizing</string>
+    <string name="profile_rides_role_riding">Riding</string>
+    <string name="profile_rides_empty_upcoming">No upcoming rides</string>
+    <string name="profile_rides_empty_upcoming_body">Join a ride from Home, or create your own.</string>
+    <string name="profile_rides_empty_past">No past rides yet</string>
+    <string name="profile_rides_empty_past_body">Rides you finish or that get cancelled show up here.</string>
+    <string name="profile_rides_empty_saved">No saved rides</string>
+    <string name="profile_rides_empty_saved_body">Tap the bookmark on a ride to keep it here.</string>
+    <string name="profile_badge_organizer">ORGANIZER</string>
+    <string name="profile_badge_going">GOING</string>
+    <string name="profile_badge_requested">REQUESTED</string>
+    <string name="profile_badge_rode">RODE</string>
+    <string name="profile_badge_organized">ORGANIZED</string>
+    <string name="profile_badge_cancelled">CANCELLED</string>
+
+    <!-- Settings -->
+    <string name="profile_settings_account">Account</string>
+    <string name="profile_settings_email">Email</string>
+    <string name="profile_settings_phone">Phone</string>
+    <string name="profile_settings_not_added">Not added</string>
+    <string name="profile_settings_verified">VERIFIED</string>
+    <string name="profile_settings_change_password">Change password</string>
+    <string name="profile_settings_set_password">Set a password</string>
+    <string name="profile_settings_app">App</string>
+    <string name="profile_settings_notifications">Notifications</string>
+    <string name="profile_settings_version">App version</string>
+    <string name="profile_settings_logout">Log out</string>
+    <string name="profile_settings_delete">Delete account</string>
+    <string name="profile_settings_deleting">Deleting…</string>
+    <string name="profile_settings_delete_note">Deleting removes your profile and signs you out on every phone. Rides you organized are cancelled.</string>
+    <string name="profile_password_current">Current password</string>
+    <string name="profile_password_new">New password</string>
+    <string name="profile_password_new_hint">At least %1$d characters</string>
+    <string name="profile_password_update">Update password</string>
+    <string name="profile_password_set">Set password</string>
+    <string name="profile_password_saved">Password saved</string>
+    <string name="profile_delete_title">Delete your account?</string>
+    <string name="profile_delete_body">Your profile is removed and you leave all chats. Upcoming rides you organized are cancelled and their riders are told. This can’t be undone.</string>
+    <string name="profile_delete_confirm">Delete</string>
+    <string name="profile_delete_done">Your account was deleted</string>
+    <string name="profile_cancel">Cancel</string>
+
+    <!-- Notifications -->
+    <string name="profile_notif_push">Push</string>
+    <string name="profile_notif_chat">Chat messages</string>
+    <string name="profile_notif_chat_sub">New messages in your crew chats</string>
+    <string name="profile_notif_preview">Show message text</string>
+    <string name="profile_notif_preview_sub">Off shows “New message” instead of the text</string>
+    <string name="profile_notif_mute_note">Muted chats stay muted. You can mute a single chat from its info screen.</string>
+    <string name="profile_notif_blocked_title">Notifications are off for The Riders</string>
+    <string name="profile_notif_blocked_body">Your phone is blocking them, so nothing below reaches you. Turn them on in system settings.</string>
+    <string name="profile_notif_open_settings">Open settings</string>
+
+    <!-- Another rider -->
+    <plurals name="profile_rider_together">
+        <item quantity="one">You’ve ridden together once</item>
+        <item quantity="other">You’ve ridden together %1$d times</item>
+    </plurals>
+    <string name="profile_rider_rides">RIDES</string>
+    <string name="profile_rider_rides_on">Rides · %1$s</string>
+    <string name="profile_rider_upcoming_by">Upcoming rides by %1$s</string>
+    <plurals name="profile_rider_going">
+        <item quantity="one">%1$d going</item>
+        <item quantity="other">%1$d going</item>
+    </plurals>
+    <plurals name="profile_rider_going_spots">
+        <item quantity="one">%1$d going · %2$d spots left</item>
+        <item quantity="other">%1$d going · %2$d spots left</item>
+    </plurals>
+
+    <!-- Errors -->
+    <string name="profile_load_failed">Couldn’t load this</string>
+    <string name="profile_retry">Try again</string>
+    <string name="profile_error_network">No connection. Check your internet and try again.</string>
+    <string name="profile_error_not_found">This rider or item no longer exists.</string>
+    <string name="profile_error_login">Please log in again.</string>
+    <string name="profile_error_garage_full">You can keep up to 10 bikes in your garage.</string>
+    <string name="profile_error_weak_password">That password is too weak. Use at least 8 characters.</string>
+    <string name="profile_error_wrong_password">The current password is wrong.</string>
+    <string name="profile_error_photo">That photo couldn’t be uploaded. Try another one.</string>
+    <string name="profile_error_generic">Something went wrong. Please try again.</string>
+</resources>

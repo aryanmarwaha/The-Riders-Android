@@ -13,6 +13,7 @@ import com.theriders.domain.chat.model.TypingUser
 import com.theriders.domain.model.ride.RideSummary
 import com.theriders.domain.repository.RemoteOutcome
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -101,6 +102,9 @@ interface ChatMembersRepository {
 
     suspend fun archive(conversationId: String): RemoteOutcome<Unit>
 
+    /** Mutes this chat's pushes for the viewer until [until]; null unmutes. */
+    suspend fun setMuted(conversationId: String, until: Instant?): RemoteOutcome<Unit>
+
     suspend fun searchRiders(query: String): RemoteOutcome<List<ChatCandidate>>
 
     /** Riders the viewer rode with who aren't members yet. */
@@ -144,4 +148,15 @@ interface PushRegistrationRepository {
 
     /** Before logout: removes this phone's token from the account. */
     suspend fun unregister()
+}
+
+/**
+ * Remembers on this phone whether the notification permission was already asked for, so the system prompt is shown
+ * at most once per install (it survives logout; the rider can still enable it in Settings).
+ */
+interface NotificationPromptRepository {
+
+    suspend fun wasAsked(): Boolean
+
+    suspend fun markAsked()
 }

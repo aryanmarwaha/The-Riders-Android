@@ -76,18 +76,18 @@
     <string name="auth_error_generic">Something went wrong. Try again.</string>
 
     <!-- Home: Upcoming rides -->
-    <string name="home_guest_name">Rider</string>
-    <string name="home_up_next">UP NEXT</string>
-    <string name="home_upcoming_rides">Upcoming rides</string>
-    <string name="home_see_all">See all</string>
-    <string name="home_rides_empty_title">No upcoming rides yet</string>
-    <string name="home_rides_empty_body">Be the first to lead one.</string>
-    <string name="home_rides_error_title">Couldn\'t load rides</string>
-    <string name="home_retry">Retry</string>
-    <string name="home_load_more_failed">Couldn\'t load more</string>
-    <string name="home_error_network">No connection. Check your internet and try again.</string>
-    <string name="home_error_generic">Something went wrong. Try again.</string>
-    <string name="home_coming_soon">Coming soon</string>
+    <string name="rides_guest_name">Rider</string>
+    <string name="rides_up_next">UP NEXT</string>
+    <string name="rides_upcoming">Upcoming rides</string>
+    <string name="rides_see_all">See all</string>
+    <string name="rides_feed_empty_title">No upcoming rides yet</string>
+    <string name="rides_feed_empty_body">Be the first to lead one.</string>
+    <string name="rides_feed_error_title">Couldn\'t load rides</string>
+    <string name="rides_retry">Retry</string>
+    <string name="rides_load_more_failed">Couldn\'t load more</string>
+    <string name="rides_error_network">No connection. Check your internet and try again.</string>
+    <string name="rides_error_generic">Something went wrong. Try again.</string>
+    <string name="rides_coming_soon">Coming soon</string>
     <string name="ride_full">FULL</string>
     <plurals name="ride_spots_left">
         <item quantity="one">%d SPOT LEFT</item>

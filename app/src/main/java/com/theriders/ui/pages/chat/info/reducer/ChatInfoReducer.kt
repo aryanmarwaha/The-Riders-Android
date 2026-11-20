@@ -33,6 +33,17 @@ class ChatInfoReducer @Inject constructor() :
             )
 
             ChatInfoIntent.SeeAllToggled -> InfoReduction(state.copy(showAllMembers = !state.showAllMembers))
+            is ChatInfoIntent.MuteToggled ->
+                if (state.conversation == null || state.isBusy) InfoReduction(state)
+                else InfoReduction(
+                    state.copy(isBusy = true),
+                    commands = listOf(ChatInfoCommand.SetMuted(state.conversationId, action.muted)),
+                )
+
+            is ChatInfoIntent.MemberClicked ->
+                if (action.userId == state.viewerId) InfoReduction(state)
+                else InfoReduction(state, effects = listOf(ChatInfoEffect.OpenRider(action.userId)))
+
             is ChatInfoIntent.RideClicked -> InfoReduction(
                 state,
                 effects = listOf(ChatInfoEffect.OpenRide(action.rideId))
@@ -150,6 +161,12 @@ class ChatInfoReducer @Inject constructor() :
                     effects = listOf(ChatInfoEffect.ShowError(action.error))
                 )
             }
+
+            // The new value arrives through the observed conversation (cache).
+            is ChatInfoResult.MuteDone -> InfoReduction(
+                state.copy(isBusy = false),
+                effects = listOfNotNull(action.error?.let(ChatInfoEffect::ShowError)),
+            )
 
             is ChatInfoResult.MemberActionDone -> InfoReduction(
                 state.copy(isBusy = false),

@@ -61,7 +61,8 @@ interface BottomNavViewModel {
                 Constants.HandledSubRoutes.RIDES -> TabType.RIDES
                 Constants.HandledSubRoutes.COMMUNITY -> TabType.COMMUNITY
                 Constants.HandledSubRoutes.PROFILE -> TabType.MY_PROFILE
-                else -> TabType.HOME
+                // The rides feed is the app's landing tab.
+                else -> TabType.RIDES
             }
         }
 

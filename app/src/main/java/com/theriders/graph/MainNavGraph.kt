@@ -13,6 +13,13 @@ import com.theriders.ui.pages.chat.info.ChatInfoHost
 import com.theriders.ui.pages.chat.thread.ChatThreadHost
 import com.theriders.ui.pages.createRide.CreateRideHost
 import com.theriders.ui.pages.login.LoginFlowHost
+import com.theriders.ui.pages.profile.edit.EditProfileHost
+import com.theriders.ui.pages.profile.garage.GarageHost
+import com.theriders.ui.pages.profile.garageBike.GarageBikeHost
+import com.theriders.ui.pages.profile.myRides.MyRidesHost
+import com.theriders.ui.pages.profile.notifications.NotificationSettingsHost
+import com.theriders.ui.pages.profile.rider.RiderProfileHost
+import com.theriders.ui.pages.profile.settings.SettingsHost
 import com.theriders.ui.pages.rideDetails.RideDetailsHost
 
 @Composable
@@ -44,7 +51,7 @@ fun MainNavGraph(
             )
         }
         composable<Routes.BottomNav> { entry ->
-            BottomNavPage(onCommand, navController, homeResults = entry.savedStateHandle)
+            BottomNavPage(onCommand, navController, ridesResults = entry.savedStateHandle)
         }
         composable<Routes.CreateRide> {
             CreateRideHost(
@@ -61,7 +68,7 @@ fun MainNavGraph(
                     navController.popBackStack()
                     navController.navigate(Routes.Login) { launchSingleTop = true }
                 },
-                // Home refreshes too, then the new ride replaces the create flow on the stack.
+                // The rides feed refreshes too, then the new ride replaces the create flow on the stack.
                 onViewRide = { rideId ->
                     navController.previousBackStackEntry?.savedStateHandle?.set(
                         RIDE_CREATED_RESULT_KEY,
@@ -80,6 +87,11 @@ fun MainNavGraph(
                 onOpenLogin = { navController.navigate(Routes.Login) { launchSingleTop = true } },
                 onOpenChat = { id ->
                     navController.navigate(Routes.ChatThread(id)) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenRider = { userId ->
+                    navController.navigate(Routes.RiderProfile(userId)) {
                         launchSingleTop = true
                     }
                 },
@@ -117,11 +129,84 @@ fun MainNavGraph(
                         launchSingleTop = true
                     }
                 },
+                onOpenRider = { userId ->
+                    navController.navigate(Routes.RiderProfile(userId)) {
+                        launchSingleTop = true
+                    }
+                },
             )
         }
         composable<Routes.ChatAddMembers> {
             AddMembersHost(onClose = { navController.popBackStack() })
         }
+
+        // ---------------------------------------------------------------- profile / my account
+
+        composable<Routes.EditProfile> {
+            EditProfileHost(onClose = { navController.popBackStack() })
+        }
+        composable<Routes.Garage> {
+            GarageHost(
+                onClose = { navController.popBackStack() },
+                onOpenBike = { id ->
+                    navController.navigate(Routes.GarageBike(id)) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenLogin = { navController.navigate(Routes.Login) { launchSingleTop = true } },
+            )
+        }
+        composable<Routes.GarageBike> {
+            GarageBikeHost(onClose = { navController.popBackStack() })
+        }
+        composable<Routes.MyRides> {
+            MyRidesHost(
+                onClose = { navController.popBackStack() },
+                onOpenRide = { id ->
+                    navController.navigate(Routes.RideDetails(id)) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenLogin = { navController.navigate(Routes.Login) { launchSingleTop = true } },
+            )
+        }
+        composable<Routes.Settings> {
+            SettingsHost(
+                onClose = { navController.popBackStack() },
+                onOpenNotifications = {
+                    navController.navigate(Routes.NotificationSettings) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenEditProfile = {
+                    navController.navigate(Routes.EditProfile) {
+                        launchSingleTop = true
+                    }
+                },
+                onSignedOut = { navController.navigateToLoginClearingStack() },
+            )
+        }
+        composable<Routes.NotificationSettings> {
+            NotificationSettingsHost(onClose = { navController.popBackStack() })
+        }
+        composable<Routes.RiderProfile> {
+            RiderProfileHost(
+                onClose = { navController.popBackStack() },
+                onOpenRide = { id ->
+                    navController.navigate(Routes.RideDetails(id)) {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+    }
+}
+
+/** Logged out or account deleted: nothing behind Login, so back leaves the app. */
+private fun NavController.navigateToLoginClearingStack() {
+    navigate(Routes.Login) {
+        popUpTo(graph.id) { inclusive = true }
+        launchSingleTop = true
     }
 }
 

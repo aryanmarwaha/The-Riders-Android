@@ -145,12 +145,15 @@ private fun RideDetailsContent(
                             )
                         }
                         RideStatsRow(ride)
-                        if (!ride.isOrganizer) OrganizerRow(ride)
+                        if (!ride.isOrganizer) OrganizerRow(
+                            ride,
+                            onClick = { onIntent(RideDetailsIntent.RiderClicked(ride.organizer.userId)) })
                         RidersCard(
                             ride = ride,
                             riders = state.riders,
                             expanded = state.ridersExpanded,
                             onToggleExpanded = { onIntent(RideDetailsIntent.RidersExpandToggled) },
+                            onRiderClick = { onIntent(RideDetailsIntent.RiderClicked(it)) },
                         )
                         ride.description?.let { AboutSection(it) }
                         RouteSection(

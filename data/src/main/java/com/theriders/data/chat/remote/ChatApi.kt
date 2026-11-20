@@ -76,6 +76,13 @@ interface ChatApi {
     @DELETE("api/v1/conversations/{id}/members/{userId}")
     suspend fun removeMember(@Path("id") conversationId: String, @Path("userId") userId: String)
 
+    /** An omitted (null) `mutedUntil` unmutes. */
+    @PATCH("api/v1/conversations/{id}/me")
+    suspend fun updateMySettings(
+        @Path("id") conversationId: String,
+        @Body body: MyMembershipSettingsDto,
+    ): MyMembershipSettingsDto
+
     @POST("api/v1/conversations/{id}/leave")
     suspend fun leave(@Path("id") conversationId: String)
 

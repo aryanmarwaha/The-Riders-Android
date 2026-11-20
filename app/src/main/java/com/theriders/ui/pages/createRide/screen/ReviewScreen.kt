@@ -33,7 +33,7 @@ import com.theriders.ui.pages.createRide.component.StepIntro
 import com.theriders.ui.pages.createRide.contract.CreateRideIntent
 import com.theriders.ui.pages.createRide.contract.CreateRideState
 import com.theriders.ui.pages.createRide.mapper.CreateRideUiMapper
-import com.theriders.ui.pages.home.component.RideFeedCard
+import com.theriders.ui.pages.rides.component.RideFeedCard
 import com.theriders.ui.theme.contants.GraphiteSlate
 import androidx.compose.ui.tooling.preview.Preview
 import com.theriders.ui.theme.TheRidersTheme

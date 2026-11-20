@@ -1,18 +1,24 @@
 package com.theriders.data.di
 
+import com.theriders.data.chat.local.NotificationPromptStore
 import com.theriders.data.chat.repository.ChatMembersRepositoryImpl
 import com.theriders.data.chat.repository.ChatRepositoryImpl
 import com.theriders.data.local.photo.DraftPhotoStoreImpl
+import com.theriders.data.profile.remote.ProfileApi
+import com.theriders.data.profile.repository.AccountRepositoryImpl
+import com.theriders.data.profile.repository.GarageRepositoryImpl
+import com.theriders.data.profile.repository.MyProfileRepositoryImpl
+import com.theriders.data.profile.repository.MyRidesRepositoryImpl
+import com.theriders.data.profile.repository.NotificationSettingsRepositoryImpl
+import com.theriders.data.profile.repository.RiderProfileRepositoryImpl
 import com.theriders.data.remote.api.AuthApi
 import com.theriders.data.remote.api.ConversationsApi
 import com.theriders.data.remote.api.RidesApi
-import com.theriders.data.remote.api.UsersApi
 import com.theriders.data.remote.google.RoutesApi
 import com.theriders.data.repository.AuthRepositoryImpl
 import com.theriders.data.repository.ConversationRepositoryImpl
 import com.theriders.data.repository.FeatureToggleRepositoryImpl
 import com.theriders.data.repository.PlacesRepositoryImpl
-import com.theriders.data.repository.ProfileRepositoryImpl
 import com.theriders.data.repository.RideCreationRepositoryImpl
 import com.theriders.data.repository.RideDetailsRepositoryImpl
 import com.theriders.data.repository.RideDraftRepositoryImpl
@@ -21,12 +27,18 @@ import com.theriders.data.repository.RoutesRepositoryImpl
 import com.theriders.data.repository.UserSessionRepositoryImpl
 import com.theriders.domain.chat.repository.ChatMembersRepository
 import com.theriders.domain.chat.repository.ChatRepository
+import com.theriders.domain.chat.repository.NotificationPromptRepository
+import com.theriders.domain.profile.repository.AccountRepository
+import com.theriders.domain.profile.repository.GarageRepository
+import com.theriders.domain.profile.repository.MyProfileRepository
+import com.theriders.domain.profile.repository.MyRidesRepository
+import com.theriders.domain.profile.repository.NotificationSettingsRepository
+import com.theriders.domain.profile.repository.RiderProfileRepository
 import com.theriders.domain.repository.AuthRepository
 import com.theriders.domain.repository.ConversationRepository
 import com.theriders.domain.repository.DraftPhotoStore
 import com.theriders.domain.repository.FeatureToggleRepository
 import com.theriders.domain.repository.PlacesRepository
-import com.theriders.domain.repository.ProfileRepository
 import com.theriders.domain.repository.RideCreationRepository
 import com.theriders.domain.repository.RideDetailsRepository
 import com.theriders.domain.repository.RideDraftRepository
@@ -73,15 +85,7 @@ class ViewModelKeys {
 
     @Provides
     @ViewModelScoped
-    fun provideUsersApi(retrofit: Retrofit): UsersApi = retrofit.create(UsersApi::class.java)
-
-    @Provides
-    @ViewModelScoped
     fun bindRideRepository(impl: RideRepositoryImpl): RideRepository = impl
-
-    @Provides
-    @ViewModelScoped
-    fun bindProfileRepository(impl: ProfileRepositoryImpl): ProfileRepository = impl
 
     // ---------------------------------------------------------------- create ride
 
@@ -133,5 +137,41 @@ class ViewModelKeys {
 
     @Provides
     @ViewModelScoped
+    fun bindNotificationPromptRepository(impl: NotificationPromptStore): NotificationPromptRepository =
+        impl
+
+    @Provides
+    @ViewModelScoped
     fun bindChatMembersRepository(impl: ChatMembersRepositoryImpl): ChatMembersRepository = impl
+
+    // ---------------------------------------------------------------- profile
+
+    @Provides
+    @ViewModelScoped
+    fun provideProfileApi(retrofit: Retrofit): ProfileApi = retrofit.create(ProfileApi::class.java)
+
+    @Provides
+    @ViewModelScoped
+    fun bindMyProfileRepository(impl: MyProfileRepositoryImpl): MyProfileRepository = impl
+
+    @Provides
+    @ViewModelScoped
+    fun bindRiderProfileRepository(impl: RiderProfileRepositoryImpl): RiderProfileRepository = impl
+
+    @Provides
+    @ViewModelScoped
+    fun bindGarageRepository(impl: GarageRepositoryImpl): GarageRepository = impl
+
+    @Provides
+    @ViewModelScoped
+    fun bindMyRidesRepository(impl: MyRidesRepositoryImpl): MyRidesRepository = impl
+
+    @Provides
+    @ViewModelScoped
+    fun bindNotificationSettingsRepository(impl: NotificationSettingsRepositoryImpl): NotificationSettingsRepository =
+        impl
+
+    @Provides
+    @ViewModelScoped
+    fun bindAccountRepository(impl: AccountRepositoryImpl): AccountRepository = impl
 }

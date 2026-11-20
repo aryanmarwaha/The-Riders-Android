@@ -16,10 +16,14 @@ import androidx.compose.ui.unit.dp
 import com.theriders.R
 import com.theriders.ui.pages.bottomNavPage.BottomNavUiState
 import com.theriders.ui.pages.bottomNavPage.TabType
-import com.theriders.ui.pages.bottomNavPage.component.HomeTabComponent
+import com.theriders.ui.pages.bottomNavPage.component.ComingSoonTab
+import com.theriders.ui.pages.bottomNavPage.component.RidesTabComponent
+import com.theriders.graph.Routes
 import com.theriders.ui.pages.chat.inbox.ChatInboxHost
+import com.theriders.ui.pages.profile.me.ProfileMeHost
 import com.theriders.ui.theme.TheRidersTheme
 import androidx.lifecycle.SavedStateHandle
+import com.theriders.graph.Routes.*
 
 @Composable
 fun ColumnScope.BottomNavGraph(
@@ -30,13 +34,14 @@ fun ColumnScope.BottomNavGraph(
     onOpenCreateRide: () -> Unit = {},
     onOpenRide: (rideId: String) -> Unit = {},
     onOpenChat: (conversationId: String) -> Unit = {},
-    homeResults: SavedStateHandle? = null,
+    onNavigate: (Routes) -> Unit = {},
+    ridesResults: SavedStateHandle? = null,
 ) {
     val isBottomNavGraphResolving = (bottomNavUiState is BottomNavUiState.Loading)
     if (isBottomNavGraphResolving) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(
-                modifier = modifier.size(32.dp),
+                modifier = Modifier.size(32.dp),
                 color = MaterialTheme.colorScheme.secondary
             )
         }
@@ -44,21 +49,26 @@ fun ColumnScope.BottomNavGraph(
     }
     val activeTab = (bottomNavUiState as? BottomNavUiState.Success)?.activeTabType
 
-    /* Back handler for maintaining 2-size stack: [HOME, <Any-Tab>] */
-    BackHandler(enabled = activeTab != TabType.HOME) {
-        handleOpenTab(TabType.HOME)
+    /* Back handler for maintaining 2-size stack: [RIDES, <Any-Tab>] (Rides is where the app opens) */
+    BackHandler(enabled = activeTab != TabType.RIDES) {
+        handleOpenTab(TabType.RIDES)
     }
 
     when (activeTab) {
-        TabType.HOME -> {
-            HomeTabComponent(
+        // Greeting, create / explore and the upcoming-rides feed.
+        TabType.RIDES -> {
+            RidesTabComponent(
                 modifier = modifier,
                 onOpenLogin = onOpenLogin,
                 onOpenCreateRide = onOpenCreateRide,
                 onOpenRide = onOpenRide,
-                homeResults = homeResults,
+                ridesResults = ridesResults,
             )
         }
+
+        TabType.HOME -> ComingSoonTab(modifier)
+
+        TabType.EXPLORE -> ComingSoonTab(modifier)
 
         // Community hosts the crew chats.
         TabType.COMMUNITY -> {
@@ -69,7 +79,26 @@ fun ColumnScope.BottomNavGraph(
             )
         }
 
-        else -> {}
+        TabType.MY_PROFILE -> {
+            ProfileMeHost(
+                onOpenLogin = onOpenLogin,
+                onOpenEdit = { onNavigate(Routes.EditProfile) },
+                onOpenSettings = { onNavigate(Routes.Settings) },
+                onOpenGarage = { onNavigate(Routes.Garage) },
+                onOpenMyRides = { tab -> onNavigate(MyRides(tab.name)) },
+                onOpenRider = { userId -> onNavigate(RiderProfile(userId)) },
+                modifier = modifier,
+            )
+        }
+
+        else -> {
+            Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(32.dp),
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            }
+        }
     }
 }
 
@@ -81,7 +110,7 @@ fun BottomNavGraphPreview() {
         Column {
             BottomNavGraph(
                 bottomNavUiState = BottomNavUiState.Success(
-                    TabType.HOME,
+                    TabType.RIDES,
                     BottomNavUiState.Success.ActionBarUiState(fallbackDescriptionResId = R.string.community)
                 )
             )

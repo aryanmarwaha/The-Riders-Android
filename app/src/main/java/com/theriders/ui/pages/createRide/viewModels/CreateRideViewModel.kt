@@ -25,7 +25,7 @@ import com.theriders.domain.usecase.createride.SaveRideDraftUseCase
 import com.theriders.domain.usecase.createride.SearchPlacesUseCase
 import com.theriders.domain.usecase.createride.UploadRidePhotoUseCase
 import com.theriders.domain.usecase.createride.ValidateRideDraftUseCase
-import com.theriders.domain.usecase.profile.GetViewerUseCase
+import com.theriders.domain.profile.usecase.ObserveViewerUseCase
 import com.theriders.graph.Routes
 import com.theriders.ui.pages.createRide.contract.CreateRideAction
 import com.theriders.ui.pages.createRide.contract.CreateRideCommand
@@ -77,7 +77,7 @@ interface CreateRideViewModel {
         private val createRideFromDraft: CreateRideFromDraftUseCase,
         private val uploadRidePhoto: UploadRidePhotoUseCase,
         private val finishPublishedDraft: FinishPublishedDraftUseCase,
-        private val getViewer: GetViewerUseCase,
+        private val observeViewer: ObserveViewerUseCase,
     ) : ViewModel(),
         CreateRideViewModel {
 
@@ -128,7 +128,7 @@ interface CreateRideViewModel {
                     val saved =
                         if (command.draftId == null) observeRideDrafts().first() else emptyList()
                     cleanUpDraftPhotos(keepDraftId = draft.id)
-                    val organizer = (getViewer() as? Viewer.Member)?.profile?.let {
+                    val organizer = (observeViewer().first() as? Viewer.Member)?.profile?.let {
                         Rider(
                             it.id,
                             it.displayName ?: it.firstName

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.theriders.domain.chat.model.ChatEdit
 import com.theriders.domain.chat.usecase.ArchiveChatUseCase
+import com.theriders.domain.chat.usecase.SetChatMutedUseCase
 import com.theriders.domain.chat.usecase.GetChatRidesUseCase
 import com.theriders.domain.chat.usecase.LeaveChatUseCase
 import com.theriders.domain.chat.usecase.ManageMemberUseCase
@@ -56,6 +57,7 @@ interface ChatInfoViewModel {
         private val manageMember: ManageMemberUseCase,
         private val leaveChat: LeaveChatUseCase,
         private val archiveChat: ArchiveChatUseCase,
+        private val setChatMuted: SetChatMutedUseCase,
         private val observeSessionState: ObserveSessionStateUseCase,
     ) : ViewModel(), ChatInfoViewModel {
 
@@ -138,6 +140,17 @@ interface ChatInfoViewModel {
                     val result =
                         manageMember(command.conversationId, command.userId, command.action)
                     dispatch(ChatInfoResult.MemberActionDone((result as? DomainResult.Failure)?.error))
+                }
+
+                is ChatInfoCommand.SetMuted -> viewModelScope.launch {
+                    dispatch(
+                        ChatInfoResult.MuteDone(
+                            (setChatMuted(
+                                command.conversationId,
+                                command.muted
+                            ) as? DomainResult.Failure)?.error
+                        )
+                    )
                 }
 
                 is ChatInfoCommand.Leave -> viewModelScope.launch {

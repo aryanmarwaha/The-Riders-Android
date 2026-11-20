@@ -54,7 +54,7 @@ android {
             buildConfigField(
                 "String",
                 "API_BASE_URL",
-                "\"${project.findProperty("debug.api.baseurl") ?: "http://192.168.1.4:8081"}\""
+                "\"${project.findProperty("debug.api.baseurl") ?: "http://192.168.1.5:8081"}\""
             )
             manifestPlaceholders["usesCleartextTraffic"] = true
         }

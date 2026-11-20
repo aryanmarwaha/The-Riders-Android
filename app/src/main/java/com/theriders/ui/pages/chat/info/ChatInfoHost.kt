@@ -23,6 +23,7 @@ fun ChatInfoHost(
     onLeftChat: () -> Unit,
     onOpenRide: (rideId: String) -> Unit,
     onOpenAddMembers: (conversationId: String) -> Unit,
+    onOpenRider: (userId: String) -> Unit = {},
 ) {
     val viewModel: ChatInfoViewModel = hiltViewModel<ChatInfoViewModel.Impl>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -31,6 +32,7 @@ fun ChatInfoHost(
     val left by rememberUpdatedState(onLeftChat)
     val ride by rememberUpdatedState(onOpenRide)
     val add by rememberUpdatedState(onOpenAddMembers)
+    val rider by rememberUpdatedState(onOpenRider)
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
@@ -39,6 +41,7 @@ fun ChatInfoHost(
                 ChatInfoEffect.LeftChat -> left()
                 is ChatInfoEffect.OpenRide -> ride(effect.rideId)
                 is ChatInfoEffect.OpenAddMembers -> add(effect.conversationId)
+                is ChatInfoEffect.OpenRider -> rider(effect.userId)
                 ChatInfoEffect.Saved -> Toast.makeText(
                     context,
                     R.string.chat_info_saved,

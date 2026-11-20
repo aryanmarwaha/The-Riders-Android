@@ -201,4 +201,9 @@
     <!-- Push -->
     <string name="chat_notification_channel">Chats</string>
     <string name="chat_notification_channel_description">New messages in your crew chats</string>
+
+    <!-- Chat info: mute -->
+    <string name="chat_info_mute">Mute notifications</string>
+    <string name="chat_info_mute_on">No pushes from this chat until you turn them back on</string>
+    <string name="chat_info_mute_off">You get a push for new messages</string>
 </resources>

@@ -44,7 +44,7 @@ import com.theriders.ui.pages.createRide.contract.AdminChatsState
 import com.theriders.ui.pages.createRide.contract.ChatOption
 import com.theriders.ui.pages.createRide.contract.CreateRideIntent
 import com.theriders.ui.pages.createRide.contract.CreateRideState
-import com.theriders.ui.pages.home.mapper.HomeUiMapper
+import com.theriders.ui.pages.rides.mapper.RidesUiMapper
 import com.theriders.ui.theme.contants.AvatarPalette
 import com.theriders.ui.theme.contants.CyberCyan
 import com.theriders.ui.theme.contants.MidnightSlate
@@ -215,7 +215,7 @@ private fun AdminChatRow(chat: AdminConversation, selected: Boolean, onClick: ()
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                HomeUiMapper.initials(chat.title),
+                RidesUiMapper.initials(chat.title),
                 style = CreateRideText.label.copy(
                     color = Color.White,
                     fontSize = 13.sp,

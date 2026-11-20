@@ -27,6 +27,18 @@ class RefreshChatMembersUseCase @Inject constructor(
         members.refreshMembers(conversationId)
 }
 
+/** Mute this chat's pushes "until I turn it back on" (a far-future time), or unmute. */
+class SetChatMutedUseCase @Inject constructor(
+    private val members: ChatMembersRepository,
+) {
+    suspend operator fun invoke(conversationId: String, muted: Boolean): RemoteOutcome<Unit> =
+        members.setMuted(conversationId, if (muted) MUTED_FOREVER else null)
+
+    private companion object {
+        val MUTED_FOREVER: java.time.Instant = java.time.Instant.parse("2099-01-01T00:00:00Z")
+    }
+}
+
 class GetChatRidesUseCase @Inject constructor(
     private val chats: ChatRepository,
 ) {
