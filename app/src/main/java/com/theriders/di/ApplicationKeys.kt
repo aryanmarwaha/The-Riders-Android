@@ -1,8 +1,8 @@
 package com.theriders.di
 
 import com.theriders.BuildConfig
-import com.theriders.data.config.MapsConfig
-import com.theriders.data.config.NetworkConfig
+import com.theriders.data.buildconfig.MapsConfig
+import com.theriders.data.buildconfig.NetworkConfig
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

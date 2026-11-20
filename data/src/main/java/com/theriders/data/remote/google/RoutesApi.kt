@@ -5,7 +5,7 @@ import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
 
-/** Google Routes API v2 (REST). Base URL [BASE_URL]; the key is added by [GoogleApiKeyInterceptor]. */
+/** Google Routes API v2 (REST). Base URL [BASE_URL]; the key is added by [com.theriders.data.remote.interceptors.GoogleApiKeyInterceptor]. */
 interface RoutesApi {
 
     @POST("directions/v2:computeRoutes")

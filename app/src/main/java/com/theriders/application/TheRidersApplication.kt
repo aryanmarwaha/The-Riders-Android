@@ -3,7 +3,7 @@ package com.theriders.application
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
-import com.theriders.data.chat.sync.ChatSyncManager
+import com.theriders.data.persistance.chatDataBase.manager.ChatSyncManager
 import com.theriders.ui.pages.chat.push.ChatNotifications
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject

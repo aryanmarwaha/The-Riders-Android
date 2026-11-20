@@ -6,23 +6,24 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
+import com.chuckerteam.chucker.api.ChuckerInterceptor
 import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.net.PlacesClient
-import com.theriders.data.chat.local.ChatDao
-import com.theriders.data.chat.local.ChatDatabase
-import com.theriders.data.chat.remote.ChatApi
-import com.theriders.data.chat.repository.PushRegistrationRepositoryImpl
-import com.theriders.data.chat.socket.ChatSocketClient
-import com.theriders.data.chat.sync.ChatSyncManager
-import com.theriders.data.config.MapsConfig
-import com.theriders.data.config.NetworkConfig
-import com.theriders.data.local.TheRidersDatabase
-import com.theriders.data.local.draft.RideDraftDao
-import com.theriders.data.local.session.UserSessionPreferences
-import com.theriders.data.remote.auth.AuthTokenInterceptor
-import com.theriders.data.remote.config.DefaultRemoteConfigSource
-import com.theriders.data.remote.config.RemoteConfigSource
-import com.theriders.data.remote.google.GoogleApiKeyInterceptor
+import com.theriders.data.persistance.chatDataBase.dao.ChatDao
+import com.theriders.data.persistance.chatDataBase.ChatDatabase
+import com.theriders.data.remote.chat.ChatApi
+import com.theriders.data.repository.user.PushRegistrationRepositoryImpl
+import com.theriders.data.remote.chat.socket.ChatSocketClient
+import com.theriders.data.persistance.chatDataBase.manager.ChatSyncManager
+import com.theriders.data.buildconfig.MapsConfig
+import com.theriders.data.buildconfig.NetworkConfig
+import com.theriders.data.persistance.commonDataBase.TheRidersDatabase
+import com.theriders.data.persistance.commonDataBase.createRideDraft.RideDraftDao
+import com.theriders.data.persistance.keystore.userSession.UserSessionPreferences
+import com.theriders.data.remote.interceptors.AuthTokenInterceptor
+import com.theriders.data.persistance.dataStore.featureFlag.DefaultRemoteConfigSource
+import com.theriders.data.persistance.dataStore.featureFlag.RemoteConfigSource
+import com.theriders.data.remote.interceptors.GoogleApiKeyInterceptor
 import com.theriders.data.remote.google.RoutesApi
 import com.theriders.domain.chat.repository.ChatRealtime
 import com.theriders.domain.chat.repository.PushRegistrationRepository
@@ -67,13 +68,15 @@ class ApplicationKeys {
     @Singleton
     fun provideOkHttpClient(
         config: NetworkConfig,
-        authTokenInterceptor: AuthTokenInterceptor
+        authTokenInterceptor: AuthTokenInterceptor,
+        chuckerInterceptor: ChuckerInterceptor
     ): OkHttpClient =
         OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
             // Bearer token when logged in; guests call public endpoints without one.
             .addInterceptor(authTokenInterceptor)
+            .addInterceptor(chuckerInterceptor)
             .apply {
                 if (config.enableHttpLogging) {
                     // BASIC = request line + status only: tokens/OTPs/passwords in bodies are never logged.
@@ -118,24 +121,31 @@ class ApplicationKeys {
     @Provides
     @Singleton
     @Named(CUSTOM_OK_HTTP_CLIENT_FOR_S3_UPLOADS)
-    fun provideStorageOkHttpClient(): OkHttpClient =
+    fun provideStorageOkHttpClient(
+        chuckerInterceptor: ChuckerInterceptor
+    ): OkHttpClient =
         OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
             .writeTimeout(60, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
+            .addInterceptor(chuckerInterceptor)
             .build()
 
     /** Google REST APIs (Routes): API key + Android app headers, never the backend token. */
     @Provides
     @Singleton
     @Named(CUSTOM_OK_HTTP_CLIENT_FOR_GOOGLE)
-    fun provideGoogleRetrofit(json: Json, keyInterceptor: GoogleApiKeyInterceptor): Retrofit =
+    fun provideGoogleRetrofit(
+        json: Json, keyInterceptor: GoogleApiKeyInterceptor,
+        chuckerInterceptor: ChuckerInterceptor
+    ): Retrofit =
         Retrofit.Builder()
             .baseUrl(RoutesApi.BASE_URL)
             .client(
                 OkHttpClient.Builder()
                     .connectTimeout(15, TimeUnit.SECONDS)
                     .readTimeout(20, TimeUnit.SECONDS)
+                    .addInterceptor(chuckerInterceptor)
                     .addInterceptor(keyInterceptor)
                     .build()
             )

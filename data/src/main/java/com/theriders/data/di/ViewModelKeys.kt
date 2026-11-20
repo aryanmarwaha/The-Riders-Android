@@ -1,30 +1,30 @@
 package com.theriders.data.di
 
-import com.theriders.data.chat.local.NotificationPromptStore
-import com.theriders.data.chat.repository.ChatMembersRepositoryImpl
-import com.theriders.data.chat.repository.ChatRepositoryImpl
-import com.theriders.data.local.photo.DraftPhotoStoreImpl
-import com.theriders.data.profile.remote.ProfileApi
-import com.theriders.data.profile.repository.AccountRepositoryImpl
-import com.theriders.data.profile.repository.GarageRepositoryImpl
-import com.theriders.data.profile.repository.MyProfileRepositoryImpl
-import com.theriders.data.profile.repository.MyRidesRepositoryImpl
-import com.theriders.data.profile.repository.NotificationSettingsRepositoryImpl
-import com.theriders.data.profile.repository.RiderProfileRepositoryImpl
-import com.theriders.data.remote.api.AuthApi
-import com.theriders.data.remote.api.ConversationsApi
-import com.theriders.data.remote.api.RidesApi
+import com.theriders.data.persistance.dataStore.chat.NotificationPromptStore
+import com.theriders.data.repository.chat.ChatMembersRepositoryImpl
+import com.theriders.data.repository.chat.ChatRepositoryImpl
+import com.theriders.data.persistance.dataStore.createRideDraft.DraftPhotoStoreImpl
+import com.theriders.data.remote.profile.clients.ProfileApi
+import com.theriders.data.repository.user.AccountRepositoryImpl
+import com.theriders.data.repository.user.GarageRepositoryImpl
+import com.theriders.data.repository.user.MyProfileRepositoryImpl
+import com.theriders.data.repository.user.MyRidesRepositoryImpl
+import com.theriders.data.repository.user.NotificationSettingsRepositoryImpl
+import com.theriders.data.repository.user.RiderProfileRepositoryImpl
+import com.theriders.data.remote.auth.AuthApi
+import com.theriders.data.remote.chat.ConversationsApi
+import com.theriders.data.remote.rides.RidesApi
 import com.theriders.data.remote.google.RoutesApi
-import com.theriders.data.repository.AuthRepositoryImpl
-import com.theriders.data.repository.ConversationRepositoryImpl
-import com.theriders.data.repository.FeatureToggleRepositoryImpl
-import com.theriders.data.repository.PlacesRepositoryImpl
-import com.theriders.data.repository.RideCreationRepositoryImpl
-import com.theriders.data.repository.RideDetailsRepositoryImpl
-import com.theriders.data.repository.RideDraftRepositoryImpl
-import com.theriders.data.repository.RideRepositoryImpl
-import com.theriders.data.repository.RoutesRepositoryImpl
-import com.theriders.data.repository.UserSessionRepositoryImpl
+import com.theriders.data.repository.auth.AuthRepositoryImpl
+import com.theriders.data.repository.chat.ConversationRepositoryImpl
+import com.theriders.data.repository.config.FeatureToggleRepositoryImpl
+import com.theriders.data.repository.google.PlacesRepositoryImpl
+import com.theriders.data.repository.rides.RideCreationRepositoryImpl
+import com.theriders.data.repository.rides.RideDetailsRepositoryImpl
+import com.theriders.data.repository.rides.RideDraftRepositoryImpl
+import com.theriders.data.repository.rides.RideRepositoryImpl
+import com.theriders.data.repository.google.RoutesRepositoryImpl
+import com.theriders.data.repository.user.UserSessionRepositoryImpl
 import com.theriders.domain.chat.repository.ChatMembersRepository
 import com.theriders.domain.chat.repository.ChatRepository
 import com.theriders.domain.chat.repository.NotificationPromptRepository
@@ -55,8 +55,8 @@ import javax.inject.Named
 
 /**
  * ViewModel-scoped dependencies of :data: one instance per ViewModel, released with it.
- * Stateless helpers ([com.theriders.data.remote.error.AuthErrorMapper],
- * [com.theriders.data.local.session.TokenCipher]) are unscoped @Inject classes resolved here too.
+ * Stateless helpers ([com.theriders.data.mapper.auth.AuthErrorMapper],
+ * [com.theriders.data.persistance.keystore.userSession.TokenCipher]) are unscoped @Inject classes resolved here too.
  */
 @Module
 @InstallIn(ViewModelComponent::class)
