@@ -27,6 +27,9 @@ import com.theriders.data.remote.interceptors.GoogleApiKeyInterceptor
 import com.theriders.data.remote.google.RoutesApi
 import com.theriders.domain.chat.repository.ChatRealtime
 import com.theriders.domain.chat.repository.PushRegistrationRepository
+import com.theriders.data.remote.notifications.NotificationsApi
+import com.theriders.data.repository.notifications.NotificationsRepositoryImpl
+import com.theriders.domain.notifications.repository.NotificationsRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -201,6 +204,18 @@ class ApplicationKeys {
     @Provides
     @Singleton
     fun bindPushRegistrationRepository(impl: PushRegistrationRepositoryImpl): PushRegistrationRepository =
+        impl
+
+    // ---------------------------------------------------------------- notifications (app-scoped: polled for the bell)
+
+    @Provides
+    @Singleton
+    fun provideNotificationsApi(retrofit: Retrofit): NotificationsApi =
+        retrofit.create(NotificationsApi::class.java)
+
+    @Provides
+    @Singleton
+    fun bindNotificationsRepository(impl: NotificationsRepositoryImpl): NotificationsRepository =
         impl
 
     @Provides

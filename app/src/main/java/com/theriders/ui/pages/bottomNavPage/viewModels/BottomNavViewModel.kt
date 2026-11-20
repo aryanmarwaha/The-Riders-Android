@@ -6,7 +6,14 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import com.theriders.domain.notifications.model.BadgeTarget
+import com.theriders.domain.notifications.model.NotificationSummary
+import com.theriders.domain.notifications.usecase.ClearTabBadgeUseCase
+import com.theriders.domain.notifications.usecase.ObserveNotificationSummaryUseCase
 import kotlinx.coroutines.launch
 import com.theriders.ui.pages.bottomNavPage.BottomNavUiState
 import com.theriders.ui.pages.bottomNavPage.TabType
@@ -20,6 +27,9 @@ import javax.inject.Inject
 
 interface BottomNavViewModel {
     val bottomNavUiState: StateFlow<BottomNavUiState>
+
+    /** Bell + tab dots (dots only, never counts). */
+    val notificationSummary: StateFlow<NotificationSummary>
     fun handleAction(action: UiAction)
 
     sealed interface UiAction {
@@ -34,11 +44,17 @@ interface BottomNavViewModel {
         private val getRidesTabStateUseCase: GetRidesTabStateUseCase,
         private val getCommunityTabStateUseCase: GetCommunityTabStateUseCase,
         private val getProfileTabStateUseCase: GetProfileTabStateUseCase,
+        observeNotificationSummary: ObserveNotificationSummaryUseCase,
+        private val clearTabBadge: ClearTabBadgeUseCase,
     ) : BottomNavViewModel, ViewModel() {
         val mBottomNavBottomNavUiState =
             MutableStateFlow<BottomNavUiState>(BottomNavUiState.Loading)
 
         override val bottomNavUiState = mBottomNavBottomNavUiState
+
+        override val notificationSummary: StateFlow<NotificationSummary> =
+            observeNotificationSummary()
+                .stateIn(viewModelScope, SharingStarted.Eagerly, NotificationSummary.EMPTY)
 
         override fun handleAction(action: UiAction) {
             viewModelScope.launch {
@@ -52,6 +68,13 @@ interface BottomNavViewModel {
 
         init {
             launchTab(resolveInitialActiveTab())
+            // A dot on the tab the rider is already looking at is cleared right away.
+            viewModelScope.launch {
+                combine(mBottomNavBottomNavUiState, notificationSummary) { ui, summary ->
+                    (ui as? BottomNavUiState.Success)?.activeTabType?.badgeTarget()
+                        ?.takeIf(summary::hasDot)
+                }.collect { target -> if (target != null) clearTabBadge(target) }
+            }
         }
 
         private fun resolveInitialActiveTab(): TabType {
@@ -89,6 +112,14 @@ interface BottomNavViewModel {
                 }
             }
             mBottomNavBottomNavUiState.emit(bottomNavUiState)
+        }
+
+        private fun TabType.badgeTarget(): BadgeTarget = when (this) {
+            TabType.HOME -> BadgeTarget.HOME
+            TabType.EXPLORE -> BadgeTarget.EXPLORE
+            TabType.RIDES -> BadgeTarget.RIDES
+            TabType.COMMUNITY -> BadgeTarget.CHAT
+            TabType.MY_PROFILE -> BadgeTarget.PROFILE
         }
     }
 }

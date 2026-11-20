@@ -23,6 +23,8 @@ fun BottomNavBar(
     modifier: Modifier = Modifier,
     verticalPadding: Dp = 24.dp,
     bottomNavUiState: BottomNavUiState,
+    /** Tabs that show a notification dot. */
+    dots: Set<TabType> = emptySet(),
     onAction: (TabType) -> Unit
 ) {
     val iconSize = 48.dp
@@ -51,6 +53,7 @@ fun BottomNavBar(
             tabType = TabType.HOME,
             iconResId = R.drawable.ic_home,
             labelResId = R.string.home,
+            isBadgeShown = TabType.HOME in dots,
             isSelected = {
                 activeTab == TabType.HOME
             },
@@ -63,7 +66,7 @@ fun BottomNavBar(
             tabType = TabType.EXPLORE,
             iconResId = R.drawable.ic_explore,
             labelResId = R.string.explore,
-            isBadgeShown = true,
+            isBadgeShown = TabType.EXPLORE in dots,
             isSelected = {
                 activeTab == TabType.EXPLORE
             },
@@ -76,6 +79,7 @@ fun BottomNavBar(
             tabType = TabType.RIDES,
             iconResId = R.drawable.ic_bike,
             labelResId = R.string.rides,
+            isBadgeShown = TabType.RIDES in dots,
             isSelected = {
                 activeTab == TabType.RIDES
             },
@@ -88,6 +92,7 @@ fun BottomNavBar(
             tabType = TabType.COMMUNITY,
             iconResId = R.drawable.ic_group,
             labelResId = R.string.community,
+            isBadgeShown = TabType.COMMUNITY in dots,
             isSelected = {
                 activeTab == TabType.COMMUNITY
             },
@@ -100,6 +105,7 @@ fun BottomNavBar(
             tabType = TabType.MY_PROFILE,
             iconResId = R.drawable.ic_user,
             labelResId = R.string.profile,
+            isBadgeShown = TabType.MY_PROFILE in dots,
             isSelected = {
                 activeTab == TabType.MY_PROFILE
             },

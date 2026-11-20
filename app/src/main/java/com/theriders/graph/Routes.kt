@@ -53,6 +53,10 @@ sealed interface Routes {
     @Serializable
     data object NotificationSettings : Routes
 
+    /** In-app notifications (the bell). */
+    @Serializable
+    data object Notifications : Routes
+
     /** Another rider's public profile (ride details, chat members, add-members rows). */
     @Serializable
     data class RiderProfile(val userId: String) : Routes

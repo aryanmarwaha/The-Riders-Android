@@ -4,7 +4,9 @@ import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.theriders.data.persistance.chatDataBase.manager.ChatSyncManager
+import com.theriders.data.repository.notifications.NotificationsRepositoryImpl
 import com.theriders.ui.pages.chat.push.ChatNotifications
+import com.theriders.ui.pages.notifications.push.UpdateNotifications
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -20,6 +22,9 @@ class TheRidersApplication : Application(), Configuration.Provider {
     @Inject
     lateinit var chatSync: ChatSyncManager
 
+    @Inject
+    lateinit var notifications: NotificationsRepositoryImpl
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
@@ -27,5 +32,7 @@ class TheRidersApplication : Application(), Configuration.Provider {
         super.onCreate()
         ChatNotifications.ensureChannel(this)
         chatSync.start()
+        UpdateNotifications.ensureChannel(this)
+        notifications.start()
     }
 }

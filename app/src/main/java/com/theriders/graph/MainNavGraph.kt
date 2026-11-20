@@ -12,7 +12,9 @@ import com.theriders.ui.pages.chat.addMembers.AddMembersHost
 import com.theriders.ui.pages.chat.info.ChatInfoHost
 import com.theriders.ui.pages.chat.thread.ChatThreadHost
 import com.theriders.ui.pages.createRide.CreateRideHost
+import com.theriders.domain.notifications.model.NotificationDestination
 import com.theriders.ui.pages.login.LoginFlowHost
+import com.theriders.ui.pages.notifications.list.NotificationsHost
 import com.theriders.ui.pages.profile.edit.EditProfileHost
 import com.theriders.ui.pages.profile.garage.GarageHost
 import com.theriders.ui.pages.profile.garageBike.GarageBikeHost
@@ -30,8 +32,17 @@ fun MainNavGraph(
     /** A chat to open (notification tap); [onChatOpened] is called once it has been navigated to. */
     pendingChatId: String? = null,
     onChatOpened: () -> Unit = {},
+    /** A `theriders://…` link to open (notification tap); [onDeepLinkOpened] is called once handled. */
+    pendingDeepLink: String? = null,
+    onDeepLinkOpened: () -> Unit = {},
 ) {
     val navController = rememberNavController()
+    LaunchedEffect(pendingDeepLink) {
+        if (pendingDeepLink != null) {
+            navController.openNotificationDestination(NotificationDestination.parse(pendingDeepLink))
+            onDeepLinkOpened()
+        }
+    }
     LaunchedEffect(pendingChatId) {
         if (pendingChatId != null) {
             navController.navigate(Routes.ChatThread(pendingChatId)) { launchSingleTop = true }
@@ -189,6 +200,13 @@ fun MainNavGraph(
         composable<Routes.NotificationSettings> {
             NotificationSettingsHost(onClose = { navController.popBackStack() })
         }
+        composable<Routes.Notifications> {
+            NotificationsHost(
+                onClose = { navController.popBackStack() },
+                onOpenLogin = { navController.navigate(Routes.Login) { launchSingleTop = true } },
+                onOpen = { destination -> navController.openNotificationDestination(destination) },
+            )
+        }
         composable<Routes.RiderProfile> {
             RiderProfileHost(
                 onClose = { navController.popBackStack() },
@@ -200,6 +218,18 @@ fun MainNavGraph(
             )
         }
     }
+}
+
+/** Where a notification (or its tray push) leads. Unknown links open the Notifications screen. */
+private fun NavController.openNotificationDestination(destination: NotificationDestination?) {
+    val route: Routes = when (destination) {
+        is NotificationDestination.Ride -> Routes.RideDetails(destination.rideId)
+        is NotificationDestination.Chat -> Routes.ChatThread(destination.conversationId)
+        NotificationDestination.EditProfile -> Routes.EditProfile
+        NotificationDestination.Garage -> Routes.Garage
+        NotificationDestination.Notifications, null -> Routes.Notifications
+    }
+    navigate(route) { launchSingleTop = true }
 }
 
 /** Logged out or account deleted: nothing behind Login, so back leaves the app. */

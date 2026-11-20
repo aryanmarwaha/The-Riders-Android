@@ -11,6 +11,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.theriders.graph.MainNavGraph
 import com.theriders.ui.pages.chat.push.ChatNotifications
+import com.theriders.ui.pages.notifications.push.UpdateNotifications
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.theriders.ui.theme.TheRidersTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -22,6 +23,9 @@ class MainActivity : ComponentActivity() {
 
     /** Chat to open from a notification tap (cold start or while running). */
     private val pendingChatId = MutableStateFlow<String?>(null)
+
+    /** `theriders://…` link from an "Updates" notification tap. */
+    private val pendingDeepLink = MutableStateFlow<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition {
@@ -35,11 +39,14 @@ class MainActivity : ComponentActivity() {
                 val startDestination by mainViewModel.startDestination.collectAsStateWithLifecycle()
                 startDestination?.let { start ->
                     val chatId by pendingChatId.collectAsStateWithLifecycle()
+                    val deepLink by pendingDeepLink.collectAsStateWithLifecycle()
                     MainNavGraph(
                         startDestination = start,
                         onCommand = {},
                         pendingChatId = chatId,
                         onChatOpened = { pendingChatId.value = null },
+                        pendingDeepLink = deepLink,
+                        onDeepLinkOpened = { pendingDeepLink.value = null },
                     )
                 }
             }
@@ -54,5 +61,7 @@ class MainActivity : ComponentActivity() {
     private fun handleChatIntent(intent: Intent?) {
         intent?.getStringExtra(ChatNotifications.EXTRA_CONVERSATION_ID)
             ?.let { pendingChatId.value = it }
+        intent?.getStringExtra(UpdateNotifications.EXTRA_DEEP_LINK)
+            ?.let { pendingDeepLink.value = it }
     }
 }

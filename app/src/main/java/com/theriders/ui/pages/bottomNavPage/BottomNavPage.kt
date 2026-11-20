@@ -14,6 +14,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.theriders.domain.notifications.model.BadgeTarget
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -55,6 +59,10 @@ fun BottomNavPage(
 ) {
     val viewModel: BottomNavViewModel = hiltViewModel<BottomNavViewModel.Impl>()
     val bottomNavUiState by viewModel.bottomNavUiState.collectAsStateWithLifecycle()
+    val notifications by viewModel.notificationSummary.collectAsStateWithLifecycle()
+    val bellDescription = stringResource(
+        if (notifications.hasDot(BadgeTarget.BELL)) R.string.notifications_bell_new else R.string.notifications_bell
+    )
     SystemBarsTheme()
     Column(
         modifier = Modifier
@@ -70,15 +78,18 @@ fun BottomNavPage(
             endActionableIcon = { innerModifier ->
                 val successState = (bottomNavUiState as? BottomNavUiState.Success)?.actionBarState
                     ?: return@LogoActionBar
-                val isNotificationBadgeShown = successState.isNotificationBadgeShown
+                val isNotificationBadgeShown =
+                    successState.isNotificationBadgeShown || notifications.hasDot(BadgeTarget.BELL)
                 ActionableIcon(
-                    modifier = innerModifier.size(44.dp),
+                    modifier = innerModifier
+                        .size(44.dp)
+                        .semantics { contentDescription = bellDescription },
                     shape = RoundedCornerShape(50),
                     contentPadding = 10.dp,
                     tint = MaterialTheme.colorScheme.secondary,
                     icon = R.drawable.ic_bell_filled,
                     isBadgeShown = isNotificationBadgeShown
-                ) { }
+                ) { navController.navigate(Routes.Notifications) { launchSingleTop = true } }
             })
 
         BottomNavGraph(
@@ -107,6 +118,17 @@ fun BottomNavPage(
 
         BottomNavBar(
             bottomNavUiState = bottomNavUiState,
+            dots = TabType.entries.filterTo(mutableSetOf()) { tab ->
+                notifications.hasDot(
+                    when (tab) {
+                        TabType.HOME -> BadgeTarget.HOME
+                        TabType.EXPLORE -> BadgeTarget.EXPLORE
+                        TabType.RIDES -> BadgeTarget.RIDES
+                        TabType.COMMUNITY -> BadgeTarget.CHAT
+                        TabType.MY_PROFILE -> BadgeTarget.PROFILE
+                    }
+                )
+            },
             modifier = Modifier
                 .fillMaxWidth(),
             onAction = { tabType ->
