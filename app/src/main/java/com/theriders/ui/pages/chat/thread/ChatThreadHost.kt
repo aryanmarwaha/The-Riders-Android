@@ -36,6 +36,7 @@ fun ChatThreadHost(
     onClose: () -> Unit,
     onOpenInfo: (conversationId: String) -> Unit,
     onOpenRide: (rideId: String) -> Unit,
+    onOpenRider: (userId: String) -> Unit = {},
 ) {
     val viewModel: ChatThreadViewModel = hiltViewModel<ChatThreadViewModel.Impl>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -47,6 +48,7 @@ fun ChatThreadHost(
     val currentClose by rememberUpdatedState(onClose)
     val currentInfo by rememberUpdatedState(onOpenInfo)
     val currentRide by rememberUpdatedState(onOpenRide)
+    val currentRider by rememberUpdatedState(onOpenRider)
 
     // Reversed list: index 0 is the newest item. Report the newest visible message while the screen is resumed.
     LaunchedEffect(listState, lifecycle) {
@@ -90,6 +92,7 @@ fun ChatThreadHost(
                 ChatThreadEffect.Close -> currentClose()
                 is ChatThreadEffect.OpenInfo -> currentInfo(effect.conversationId)
                 is ChatThreadEffect.OpenRide -> currentRide(effect.rideId)
+                is ChatThreadEffect.OpenRider -> currentRider(effect.userId)
                 is ChatThreadEffect.CopyText -> {
                     context.getSystemService(ClipboardManager::class.java)
                         ?.setPrimaryClip(ClipData.newPlainText(null, effect.text))

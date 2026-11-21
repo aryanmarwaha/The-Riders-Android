@@ -28,6 +28,9 @@
     <string name="profile_stat_crew">Crew</string>
     <string name="profile_stat_explain">what this counts</string>
     <string name="profile_stats_title">What your numbers mean</string>
+    <string name="profile_stats_title_other">What these numbers mean</string>
+    <string name="profile_stats_rides_body_other">Rides on The Riders %1$s finished, as a rider or organizer. Cancelled rides don’t count.</string>
+    <string name="profile_stats_crew_body_other">Different riders %1$s finished at least one ride with on The Riders. Riding with someone again doesn’t count twice.</string>
     <string name="profile_stats_rides_body">Rides on The Riders you finished, as a rider or organizer. Cancelled rides don’t count.</string>
     <string name="profile_stats_km_body">The planned route distance of those finished rides.</string>
     <string name="profile_stats_km_note">Only rides that were marked complete count</string>

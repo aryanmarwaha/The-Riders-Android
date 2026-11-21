@@ -25,7 +25,9 @@ sealed interface ThreadItem {
     /**
      * @param showName first bubble of someone else's group.
      * @param showAvatar last bubble of someone else's group (the avatar sits at the bottom).
-     * @param footer time (+ "edited") under the last bubble of a group.
+     * @param meta time (+ "edited") shown inside every bubble, bottom-end.
+     * @param status ticks for the viewer's own messages (null for others' and deleted messages).
+     * @param seenBy "Seen by N" line, only under the viewer's newest sent message in a group chat.
      */
     data class Bubble(
         override val key: String,
@@ -35,20 +37,19 @@ sealed interface ThreadItem {
         val isFirstInGroup: Boolean,
         val isLastInGroup: Boolean,
         val reply: ReplyPreview?,
-        val footer: String?,
+        val meta: BubbleMeta,
         val status: BubbleStatus?,
+        val seenBy: Int? = null,
     ) : ThreadItem
 }
 
 data class ReplyPreview(val messageId: String, val author: String, val text: String)
 
-sealed interface BubbleStatus {
-    data object Sending : BubbleStatus
-    data object Failed : BubbleStatus
-    data object Sent : BubbleStatus
-    data object Seen : BubbleStatus
-    data class SeenBy(val count: Int) : BubbleStatus
-}
+/** What sits in the bubble's bottom-end corner. */
+data class BubbleMeta(val time: String, val edited: Boolean)
+
+/** Delivery state of one of the viewer's own messages, drawn as an icon next to the time. */
+enum class BubbleStatus { Sending, Failed, Sent, Seen }
 
 object ThreadUiMapper {
 
@@ -106,13 +107,12 @@ object ThreadUiMapper {
                         resources
                     )
                 },
-                footer = if (last || message.status != MessageStatus.SENT) footer(
-                    message,
-                    resources,
-                    locale,
-                    zone
-                ) else null,
-                status = status(message, myNewestSent, members, conversationType),
+                meta = BubbleMeta(
+                    time = ChatFormat.clock(message.createdAt, locale, zone),
+                    edited = message.editedAt != null && !message.isDeleted,
+                ),
+                status = status(message, members),
+                seenBy = seenBy(message, myNewestSent, members, conversationType),
             )
         }
         return items
@@ -139,39 +139,30 @@ object ThreadUiMapper {
             )
         }
 
-    private fun footer(
-        message: Message,
-        resources: Resources,
-        locale: Locale,
-        zone: ZoneId
-    ): String {
-        val time = ChatFormat.clock(message.createdAt, locale, zone)
-        return if (message.editedAt != null && !message.isDeleted) "${resources.getString(R.string.chat_edited)} · $time" else time
+    private fun status(message: Message, members: List<ChatMember>): BubbleStatus? {
+        if (!message.isMine || message.isDeleted) return null
+        return when (message.status) {
+            MessageStatus.SENDING -> BubbleStatus.Sending
+            MessageStatus.FAILED -> BubbleStatus.Failed
+            MessageStatus.SENT ->
+                if (seenCount(message, members) > 0) BubbleStatus.Seen else BubbleStatus.Sent
+        }
     }
 
-    private fun status(
+    private fun seenBy(
         message: Message,
         myNewestSent: String?,
         members: List<ChatMember>,
         type: ConversationType?,
-    ): BubbleStatus? {
-        if (!message.isMine) return null
-        return when (message.status) {
-            MessageStatus.SENDING -> BubbleStatus.Sending
-            MessageStatus.FAILED -> BubbleStatus.Failed
-            MessageStatus.SENT -> if (message.id != myNewestSent) null else {
-                val myId = message.sender?.userId
-                // Message ids are time-ordered, so a read marker at or after this id means it was seen.
-                val seenBy = members.count {
-                    it.userId != myId && (it.lastReadMessageId ?: "") >= message.id
-                }
-                when {
-                    seenBy == 0 -> BubbleStatus.Sent
-                    type == ConversationType.DIRECT -> BubbleStatus.Seen
-                    else -> BubbleStatus.SeenBy(seenBy)
-                }
-            }
-        }
+    ): Int? {
+        if (message.id != myNewestSent || type == ConversationType.DIRECT) return null
+        return seenCount(message, members).takeIf { it > 0 }
+    }
+
+    /** Message ids are time-ordered, so a read marker at or after this id means it was seen. */
+    private fun seenCount(message: Message, members: List<ChatMember>): Int {
+        val myId = message.sender?.userId
+        return members.count { it.userId != myId && (it.lastReadMessageId ?: "") >= message.id }
     }
 
     /** "Meera is typing…", "Meera and Jay are typing…", "Several riders are typing…". */

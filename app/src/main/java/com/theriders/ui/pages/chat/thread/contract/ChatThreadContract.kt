@@ -107,6 +107,7 @@ sealed interface ChatThreadIntent : ChatThreadAction {
     data object CopyChosen : ChatThreadIntent
     data object EditChosen : ChatThreadIntent
     data object PinToggleChosen : ChatThreadIntent
+    data object ProfileChosen : ChatThreadIntent
     data object DeleteChosen : ChatThreadIntent
     data object RetryChosen : ChatThreadIntent
     data object DiscardChosen : ChatThreadIntent
@@ -176,6 +177,7 @@ sealed interface ChatThreadEffect {
     data object Close : ChatThreadEffect
     data class OpenInfo(val conversationId: String) : ChatThreadEffect
     data class OpenRide(val rideId: String) : ChatThreadEffect
+    data class OpenRider(val userId: String) : ChatThreadEffect
     data class CopyText(val text: String) : ChatThreadEffect
     data class ScrollToMessage(val messageId: String) : ChatThreadEffect
     data object ScrollToBottom : ChatThreadEffect

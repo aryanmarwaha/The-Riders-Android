@@ -21,7 +21,6 @@ class TheRidersApplication : Application(), Configuration.Provider {
     lateinit var workerFactory: HiltWorkerFactory
     @Inject
     lateinit var chatSync: ChatSyncManager
-
     @Inject
     lateinit var notifications: NotificationsRepositoryImpl
 

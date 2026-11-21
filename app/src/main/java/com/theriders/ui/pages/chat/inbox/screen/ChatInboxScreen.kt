@@ -50,7 +50,9 @@ import com.theriders.ui.pages.chat.common.ChatFormat
 import com.theriders.ui.pages.chat.common.ChatText
 import com.theriders.ui.pages.chat.common.ConnectionPill
 import com.theriders.ui.pages.chat.inbox.contract.ChatInboxIntent
+import com.theriders.ui.pages.chat.inbox.component.InboxFilterChips
 import com.theriders.ui.pages.chat.inbox.contract.ChatInboxState
+import com.theriders.ui.pages.chat.inbox.contract.InboxFilter
 import com.theriders.ui.preview.ChatPreviewSamples
 import com.theriders.ui.theme.TheRidersTheme
 import com.theriders.ui.theme.contants.CyberCyan
@@ -93,6 +95,15 @@ fun ChatInboxScreen(
                 state.query,
                 onQueryChange = { onIntent(ChatInboxIntent.QueryChanged(it)) })
         }
+        if (!state.isGuest && state.hasLoaded && state.conversations.isNotEmpty()) {
+            InboxFilterChips(
+                selected = state.filter,
+                unreadChats = state.unreadChats,
+                showEnded = state.hasEnded,
+                onSelect = { onIntent(ChatInboxIntent.FilterSelected(it)) },
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
+        }
         when {
             state.isGuest && state.sessionKnown -> GuestPrompt(onLogin = { onIntent(ChatInboxIntent.LoginClicked) })
             else -> PullToRefreshBox(
@@ -108,12 +119,14 @@ fun ChatInboxScreen(
                         stringResource(R.string.chat_inbox_empty_body),
                     )
 
-                    visible.isEmpty() -> EmptyMessage(
+                    visible.isEmpty() && state.query.isNotBlank() -> EmptyMessage(
                         stringResource(
                             R.string.chat_inbox_no_results,
                             state.query.trim()
                         ), null
                     )
+
+                    visible.isEmpty() -> FilterEmptyMessage(state.filter)
 
                     else -> LazyColumn(
                         Modifier
@@ -269,6 +282,19 @@ private fun UnreadBadge(count: Int) {
     }
 }
 
+/** Nothing under the selected chip (and no search typed). */
+@Composable
+private fun FilterEmptyMessage(filter: InboxFilter) {
+    val (title, body) = when (filter) {
+        InboxFilter.ALL -> R.string.chat_inbox_empty_title to R.string.chat_inbox_empty_body
+        InboxFilter.UNREAD -> R.string.chat_inbox_unread_empty_title to R.string.chat_inbox_unread_empty_body
+        InboxFilter.CREWS -> R.string.chat_inbox_crews_empty_title to R.string.chat_inbox_empty_body
+        InboxFilter.DIRECT -> R.string.chat_inbox_direct_empty_title to R.string.chat_inbox_direct_empty_body
+        InboxFilter.ENDED -> R.string.chat_inbox_ended_empty_title to null
+    }
+    EmptyMessage(stringResource(title), body?.let { stringResource(it) })
+}
+
 @Composable
 private fun EmptyMessage(title: String, body: String?) {
     Column(
@@ -326,6 +352,47 @@ private fun ChatInboxScreenPreview() {
                 isGuest = false,
                 sessionKnown = true,
                 connection = com.theriders.domain.chat.model.ConnectionState.LIVE,
+            ),
+            onIntent = {},
+            now = ChatPreviewSamples.now,
+        )
+    }
+}
+
+@Preview(heightDp = 760)
+@Composable
+private fun ChatInboxUnreadPreview() {
+    TheRidersTheme {
+        val conversations = ChatPreviewSamples.conversations
+        ChatInboxScreen(
+            state = ChatInboxState(
+                conversations = conversations,
+                hasLoaded = true,
+                isGuest = false,
+                sessionKnown = true,
+                connection = com.theriders.domain.chat.model.ConnectionState.LIVE,
+                filter = InboxFilter.UNREAD,
+                stickyUnreadIds = conversations.filter { it.unreadCount > 0 }.map { it.id }.toSet(),
+            ),
+            onIntent = {},
+            now = ChatPreviewSamples.now,
+        )
+    }
+}
+
+@Preview(heightDp = 600)
+@Composable
+private fun ChatInboxDirectEmptyPreview() {
+    TheRidersTheme {
+        ChatInboxScreen(
+            state = ChatInboxState(
+                conversations = ChatPreviewSamples.conversations.filter {
+                    it.type == com.theriders.domain.chat.model.ConversationType.GROUP
+                },
+                hasLoaded = true,
+                isGuest = false,
+                sessionKnown = true,
+                filter = InboxFilter.DIRECT,
             ),
             onIntent = {},
             now = ChatPreviewSamples.now,

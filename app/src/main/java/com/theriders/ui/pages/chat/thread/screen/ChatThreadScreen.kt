@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.theriders.R
 import com.theriders.domain.chat.model.ConnectionState
 import com.theriders.domain.chat.model.MessageContent
+import com.theriders.ui.pages.chat.common.ChatWallpaper
 import com.theriders.ui.pages.chat.common.ChatFormat
 import com.theriders.ui.pages.chat.common.ChatText
 import com.theriders.ui.pages.chat.thread.component.AttachSheet
@@ -104,6 +105,8 @@ fun ChatThreadScreen(
         Box(Modifier
             .weight(1f)
             .fillMaxWidth()) {
+            // Playful riding doodles behind the messages (decorative, very low contrast).
+            ChatWallpaper(Modifier.matchParentSize())
             when {
                 items.isEmpty() && state.isSyncing -> CircularProgressIndicator(
                     color = CyberCyan,
@@ -171,12 +174,18 @@ private fun MessageList(
     LazyColumn(
         state = listState,
         reverseLayout = true,
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+        // No horizontal padding: message rows span the full width so their pressed highlight does too.
+        contentPadding = PaddingValues(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
         if (state.typing.isNotEmpty()) {
-            item(key = "typing") { TypingIndicator(state.typing) }
+            item(key = "typing") {
+                TypingIndicator(
+                    state.typing,
+                    Modifier.padding(horizontal = 12.dp)
+                )
+            }
         }
         items(reversed, key = { it.key }, contentType = { it::class }) { item ->
             when (item) {
@@ -194,6 +203,7 @@ private fun MessageList(
                     onRideClick = { onIntent(ChatThreadIntent.RideClicked(it)) },
                     onPhotoClick = { onIntent(ChatThreadIntent.PhotoClicked(item.message.id, it)) },
                     onReplyClick = { onIntent(ChatThreadIntent.ReplyPreviewClicked(it)) },
+                    highlighted = (state.sheet as? ThreadSheet.Actions)?.messageId == item.message.id,
                 )
             }
         }
@@ -227,6 +237,7 @@ private fun Sheets(state: ChatThreadState, onIntent: (ChatThreadIntent) -> Unit)
                     state.canWrite
                 ),
                 deleteAsAdmin = !message.isMine && state.isAdmin,
+                senderName = message.sender?.displayName,
                 onAction = { action ->
                     onIntent(
                         when (action) {
@@ -234,6 +245,7 @@ private fun Sheets(state: ChatThreadState, onIntent: (ChatThreadIntent) -> Unit)
                             MessageActionKind.COPY -> ChatThreadIntent.CopyChosen
                             MessageActionKind.EDIT -> ChatThreadIntent.EditChosen
                             MessageActionKind.PIN, MessageActionKind.UNPIN -> ChatThreadIntent.PinToggleChosen
+                            MessageActionKind.PROFILE -> ChatThreadIntent.ProfileChosen
                             MessageActionKind.DELETE -> ChatThreadIntent.DeleteChosen
                             MessageActionKind.RETRY -> ChatThreadIntent.RetryChosen
                             MessageActionKind.DISCARD -> ChatThreadIntent.DiscardChosen

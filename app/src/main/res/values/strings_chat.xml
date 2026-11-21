@@ -9,6 +9,21 @@
     <string name="chat_inbox_empty_title">No chats yet</string>
     <string name="chat_inbox_empty_body">Join or create a ride and its crew chat shows up here.</string>
     <string name="chat_inbox_no_results">No chats match \"%s\"</string>
+    <string name="chat_filter_all">All</string>
+    <string name="chat_filter_unread">Unread</string>
+    <string name="chat_filter_crews">Crews</string>
+    <string name="chat_filter_direct">Direct</string>
+    <string name="chat_filter_ended">Ended rides</string>
+    <plurals name="chat_filter_unread_cd">
+        <item quantity="one">%1$s, %2$d chat</item>
+        <item quantity="other">%1$s, %2$d chats</item>
+    </plurals>
+    <string name="chat_inbox_unread_empty_title">You’re all caught up</string>
+    <string name="chat_inbox_unread_empty_body">No unread messages.</string>
+    <string name="chat_inbox_crews_empty_title">No crew chats yet</string>
+    <string name="chat_inbox_direct_empty_title">No direct messages</string>
+    <string name="chat_inbox_direct_empty_body">Open a rider’s profile to message them.</string>
+    <string name="chat_inbox_ended_empty_title">No ended rides</string>
     <string name="chat_inbox_login_title">Log in to chat with your crew</string>
     <string name="chat_inbox_login_cta">Log in</string>
     <plurals name="chat_unread_label">
@@ -62,6 +77,8 @@
     </plurals>
     <string name="chat_status_failed">Not sent · Tap to retry</string>
     <string name="chat_message_deleted">Message deleted</string>
+    <string name="chat_message_options">Message options</string>
+    <string name="chat_status_not_sent">Not sent</string>
     <string name="chat_original_unavailable">Original message</string>
     <string name="chat_ride_unavailable">Ride unavailable</string>
     <plurals name="chat_ride_going">
@@ -89,6 +106,8 @@
     <!-- Message actions -->
     <string name="chat_action_reply">Reply</string>
     <string name="chat_action_copy">Copy text</string>
+    <string name="chat_action_profile">View profile</string>
+    <string name="chat_action_profile_named">View %1$s’s profile</string>
     <string name="chat_action_edit">Edit</string>
     <string name="chat_action_edit_hint">text only</string>
     <string name="chat_action_pin">Pin</string>

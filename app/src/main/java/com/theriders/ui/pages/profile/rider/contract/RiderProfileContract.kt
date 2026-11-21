@@ -13,6 +13,8 @@ data class RiderProfileState(
     val upcomingRides: List<RideSummary>? = null,
     val isLoading: Boolean = false,
     val error: RemoteError? = null,
+    /** "What these numbers mean" sheet. */
+    val showStatsInfo: Boolean = false,
 )
 
 sealed interface RiderProfileAction
@@ -22,6 +24,8 @@ sealed interface RiderProfileIntent : RiderProfileAction {
     data object Retry : RiderProfileIntent
     data class RideClicked(val rideId: String) : RiderProfileIntent
     data object BackClicked : RiderProfileIntent
+    data object StatsClicked : RiderProfileIntent
+    data object StatsInfoDismissed : RiderProfileIntent
 }
 
 sealed interface RiderProfileResult : RiderProfileAction {

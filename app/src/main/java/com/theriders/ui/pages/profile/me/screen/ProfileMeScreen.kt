@@ -56,6 +56,7 @@ import com.theriders.ui.pages.profile.common.ProfilePrimaryButton
 import com.theriders.ui.pages.profile.common.ProfileSecondaryButton
 import com.theriders.ui.pages.profile.common.ProfileText
 import com.theriders.ui.pages.profile.common.SectionLabel
+import com.theriders.ui.pages.profile.common.StatsInfoSheet
 import com.theriders.ui.pages.profile.common.StatsRow
 import com.theriders.ui.pages.profile.common.VerifiedBadge
 import com.theriders.ui.pages.profile.me.contract.ProfileMeIntent
@@ -118,7 +119,12 @@ fun ProfileMeScreen(
         }
     }
     if (state.showStatsInfo) {
-        StatsInfoSheet(state.stats, locale, onIntent)
+        StatsInfoSheet(
+            stats = state.stats,
+            locale = locale,
+            onDismiss = { onIntent(ProfileMeIntent.StatsInfoDismissed) },
+            onRiderClick = { onIntent(ProfileMeIntent.RiderClicked(it)) },
+        )
     }
 }
 
@@ -304,117 +310,6 @@ private fun GarageCard(bike: Bike?, loaded: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** "What your numbers mean": the definitions of rides, km and crew. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun StatsInfoSheet(
-    stats: RiderStats?,
-    locale: Locale,
-    onIntent: (ProfileMeIntent) -> Unit
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = { onIntent(ProfileMeIntent.StatsInfoDismissed) },
-        sheetState = sheetState,
-        containerColor = KuroiBlack,
-    ) {
-        StatsInfoContent(stats, locale, onIntent)
-    }
-}
-
-@Composable
-private fun StatsInfoContent(
-    stats: RiderStats?,
-    locale: Locale,
-    onIntent: (ProfileMeIntent) -> Unit
-) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text(
-            stringResource(R.string.profile_stats_title),
-            style = ProfileText.section,
-            modifier = Modifier
-                .padding(bottom = 6.dp)
-                .semantics { heading() },
-        )
-        StatDefinition(
-            stats?.let { ProfileFormat.count(it.completedRides, locale) } ?: "–",
-            stringResource(R.string.profile_stat_rides),
-            stringResource(R.string.profile_stats_rides_body),
-            stats?.upcomingCount?.takeIf { it > 0 }?.let {
-                pluralStringResource(
-                    R.plurals.profile_upcoming_count,
-                    it.toInt(),
-                    it.toInt()
-                )
-            },
-        )
-        StatDefinition(
-            stats?.let { ProfileFormat.km(it.distanceMeters, locale) } ?: "–",
-            stringResource(R.string.profile_stat_km),
-            stringResource(R.string.profile_stats_km_body),
-            stringResource(R.string.profile_stats_km_note),
-        )
-        StatDefinition(
-            stats?.let { ProfileFormat.count(it.crewCount, locale) } ?: "–",
-            stringResource(R.string.profile_stat_crew),
-            stringResource(R.string.profile_stats_crew_body),
-            null,
-        )
-        stats?.topCoRider?.let { top ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable(role = Role.Button) { onIntent(ProfileMeIntent.RiderClicked(top.userId)) }
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                ProfileAvatar(top.displayName, top.userId, size = 40.dp, borderColor = null)
-                Text(
-                    pluralStringResource(
-                        R.plurals.profile_stats_top_co_rider,
-                        top.ridesTogether.toInt(),
-                        top.displayName ?: stringResource(R.string.profile_unnamed),
-                        top.ridesTogether.toInt(),
-                    ),
-                    style = ProfileText.body.copy(color = CyberCyan),
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun StatDefinition(value: String, label: String, body: String, note: String?) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(ObsidianBlack)
-            .border(1.dp, GraphiteSlate, RoundedCornerShape(18.dp))
-            .padding(horizontal = 16.dp, vertical = 14.dp)
-            .semantics(mergeDescendants = true) {},
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Row(
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(value, style = ProfileText.stat.copy(fontSize = 26.sp))
-            Text(label, style = ProfileText.rowTitle)
-        }
-        Text(body, style = ProfileText.bio.copy(fontSize = 14.sp))
-        if (note != null) Text(note, style = ProfileText.small.copy(color = CyberCyan))
-    }
-}
-
 @Preview(widthDp = 390, heightDp = 1240)
 @Composable
 private fun ProfileMeMemberPreview() {
@@ -454,10 +349,4 @@ private fun ProfileMeNewRiderPreview() {
 @Composable
 private fun ProfileMeGuestPreview() {
     TheRidersTheme { ProfileMeScreen(ProfileMeState(viewer = ViewerKind.GUEST), onIntent = {}) }
-}
-
-@Preview(widthDp = 390, backgroundColor = 0xFF141920, showBackground = true)
-@Composable
-private fun StatsInfoPreview() {
-    TheRidersTheme { StatsInfoContent(ProfilePreviewSamples.stats, Locale.US, onIntent = {}) }
 }

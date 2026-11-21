@@ -205,6 +205,14 @@ class ChatThreadReducer @Inject constructor() :
                 )
             }
 
+            ChatThreadIntent.ProfileChosen -> withSheetMessage(state) { message ->
+                val sender = message.sender?.takeUnless { message.isMine }
+                ThreadReduction(
+                    state.copy(sheet = null),
+                    effects = listOfNotNull(sender?.let { ChatThreadEffect.OpenRider(it.userId) }),
+                )
+            }
+
             ChatThreadIntent.CopyChosen -> withSheetMessage(state) { message ->
                 ThreadReduction(
                     state.copy(sheet = null),

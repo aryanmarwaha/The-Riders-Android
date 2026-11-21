@@ -9,6 +9,7 @@ import com.theriders.ui.pages.chat.inbox.contract.ChatInboxEffect
 import com.theriders.ui.pages.chat.inbox.contract.ChatInboxIntent
 import com.theriders.ui.pages.chat.inbox.contract.ChatInboxResult
 import com.theriders.ui.pages.chat.inbox.contract.ChatInboxState
+import com.theriders.ui.pages.chat.inbox.contract.InboxFilter
 import javax.inject.Inject
 
 private typealias InboxReduction = Reduction<ChatInboxState, ChatInboxCommand, ChatInboxEffect>
@@ -27,6 +28,18 @@ class ChatInboxReducer @Inject constructor() :
 
             is ChatInboxIntent.QueryChanged -> InboxReduction(state.copy(query = action.query))
 
+            is ChatInboxIntent.FilterSelected -> InboxReduction(
+                state.copy(
+                    filter = action.filter,
+                    stickyUnreadIds = if (action.filter == InboxFilter.UNREAD) {
+                        state.conversations.filter { !it.isArchived && it.unreadCount > 0 }
+                            .map { it.id }.toSet()
+                    } else {
+                        emptySet()
+                    },
+                ),
+            )
+
             is ChatInboxIntent.ConversationClicked ->
                 InboxReduction(
                     state,
@@ -38,8 +51,15 @@ class ChatInboxReducer @Inject constructor() :
                 effects = listOf(ChatInboxEffect.OpenLogin)
             )
 
-            is ChatInboxResult.ConversationsChanged ->
-                InboxReduction(state.copy(conversations = action.conversations, hasLoaded = true))
+            is ChatInboxResult.ConversationsChanged -> {
+                val next = state.copy(conversations = action.conversations, hasLoaded = true)
+                // The Ended chip disappears with its last chat: fall back to All instead of an orphaned selection.
+                InboxReduction(
+                    if (next.filter == InboxFilter.ENDED && !next.hasEnded) next.copy(
+                        filter = InboxFilter.ALL
+                    ) else next
+                )
+            }
 
             is ChatInboxResult.ConnectionChanged -> InboxReduction(state.copy(connection = action.connection))
 

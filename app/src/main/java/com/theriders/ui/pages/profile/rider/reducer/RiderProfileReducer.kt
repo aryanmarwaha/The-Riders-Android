@@ -34,6 +34,9 @@ class RiderProfileReducer @Inject constructor() :
                 effects = listOf(RiderProfileEffect.OpenRide(action.rideId))
             )
 
+            RiderProfileIntent.StatsClicked -> RiderReduction(state.copy(showStatsInfo = true))
+            RiderProfileIntent.StatsInfoDismissed -> RiderReduction(state.copy(showStatsInfo = false))
+
             RiderProfileIntent.BackClicked -> RiderReduction(
                 state,
                 effects = listOf(RiderProfileEffect.Close)

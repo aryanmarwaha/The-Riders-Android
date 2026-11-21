@@ -33,7 +33,6 @@ object NotificationFormat {
                 R.string.notifications_time_minutes,
                 age.toMinutes()
             )
-
             days == 0L -> resources.getString(R.string.notifications_time_hours, age.toHours())
             days == 1L -> resources.getString(R.string.notifications_time_yesterday)
             days < 7L -> DateTimeFormatter.ofPattern("EEE", locale).format(day)

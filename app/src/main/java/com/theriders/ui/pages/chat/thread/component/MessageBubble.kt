@@ -1,16 +1,19 @@
 package com.theriders.ui.pages.chat.thread.component
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,9 +22,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,10 +35,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -45,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -54,10 +57,10 @@ import com.theriders.domain.chat.model.ChatRide
 import com.theriders.domain.chat.model.MessageContent
 import com.theriders.domain.model.ride.RideStatus
 import com.theriders.ui.pages.chat.common.ChatAvatar
-import com.theriders.ui.pages.chat.common.ChatFormat
 import com.theriders.ui.pages.chat.common.ChatText
 import com.theriders.ui.pages.chat.common.avatarColor
 import com.theriders.ui.pages.chat.thread.mapper.BubbleStatus
+import com.theriders.ui.pages.chat.thread.mapper.ReplyPreview
 import com.theriders.ui.pages.chat.thread.mapper.ThreadItem
 import com.theriders.ui.pages.chat.thread.mapper.ThreadUiMapper
 import com.theriders.ui.preview.ChatPreviewSamples
@@ -75,9 +78,23 @@ import com.theriders.ui.theme.contants.SteelGray
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-private val BubbleMaxWidth = 280.dp
+/** Bubbles never get wider than this share of the screen. */
+private const val BubbleMaxFraction = 0.78f
+private val AvatarSize = 28.dp
+private val PhotoWidth = 240.dp
+private val RideCardWidth = 260.dp
+private val MediaInset = 3.dp
+private val BodyStyle = ChatText.body.copy(fontSize = 15.sp, lineHeight = 20.sp)
 
-/** One message (text / photos / ride / deleted) with its sender name, avatar, reply quote, time and status. */
+/**
+ * One message row: avatar (others), the bubble with its name / reply quote / content and the time + ticks inside,
+ * and (only for the viewer's own messages) "Not sent · Tap to retry" or "Seen by N" underneath.
+ *
+ * The whole row is the touch target: long-press anywhere opens the message options, tap retries a failed send.
+ * Photos, ride cards and reply quotes keep their own tap and forward long-press to the row.
+ *
+ * @param highlighted the row's options sheet is open.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MessageBubble(
@@ -88,13 +105,32 @@ fun MessageBubble(
     onPhotoClick: (index: Int) -> Unit,
     onReplyClick: (messageId: String) -> Unit,
     modifier: Modifier = Modifier,
+    highlighted: Boolean = false,
 ) {
     val message = item.message
     val mine = message.isMine
+    val failed = item.status == BubbleStatus.Failed
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val highlight by animateColorAsState(
+        if (pressed || highlighted) CyberCyan.copy(alpha = 0.12f) else Color.Transparent,
+        label = "rowHighlight",
+    )
+    val maxBubble = LocalConfiguration.current.screenWidthDp.dp * BubbleMaxFraction
     Row(
         modifier
             .fillMaxWidth()
-            .padding(top = if (item.isFirstInGroup) 6.dp else 0.dp),
+            .padding(top = if (item.isFirstInGroup) 6.dp else 0.dp)
+            .background(highlight)
+            .combinedClickable(
+                interactionSource = interaction,
+                indication = null,
+                onClickLabel = if (failed) stringResource(R.string.chat_action_retry) else null,
+                onLongClickLabel = stringResource(R.string.chat_message_options),
+                onClick = { if (failed) onFailedClick() },
+                onLongClick = onLongPress,
+            )
+            .padding(horizontal = 12.dp, vertical = 1.dp),
         horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.Bottom,
     ) {
@@ -103,233 +139,280 @@ fun MessageBubble(
                 ChatAvatar(
                     message.sender?.displayName,
                     seed = message.sender?.userId.orEmpty(),
-                    size = 30.dp
+                    size = AvatarSize
                 )
             } else {
-                Spacer(Modifier.width(30.dp))
+                Spacer(Modifier.width(AvatarSize))
             }
             Spacer(Modifier.width(8.dp))
         }
         Column(
-            Modifier.widthIn(max = BubbleMaxWidth),
+            Modifier.widthIn(max = maxBubble),
             horizontalAlignment = if (mine) Alignment.End else Alignment.Start,
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            if (item.showName) {
+            BubbleContent(item, onLongPress, onRideClick, onPhotoClick, onReplyClick)
+            if (failed) {
                 Text(
-                    message.sender?.displayName?.substringBefore(' ')
-                        ?: stringResource(R.string.chat_someone),
-                    style = ChatText.tiny.copy(color = avatarColor(message.sender?.userId.orEmpty()).lighten()),
-                    modifier = Modifier.padding(start = 4.dp),
+                    stringResource(R.string.chat_status_failed),
+                    style = ChatText.tiny.copy(color = CoralRed, fontWeight = FontWeight.Normal),
+                    modifier = Modifier.padding(end = 4.dp),
                 )
             }
-            val press = Modifier.combinedClickable(
-                onClick = { if (item.status == BubbleStatus.Failed) onFailedClick() },
-                onLongClick = onLongPress,
-                onLongClickLabel = stringResource(R.string.chat_action_reply),
-            )
-            when (val content = message.content) {
-                is MessageContent.Text -> TextBubble(content.text, item, press, onReplyClick)
-                is MessageContent.Photos -> {
-                    PhotoGrid(
-                        images = content.images,
-                        shape = bubbleShape(mine, item.isFirstInGroup, item.isLastInGroup),
-                        onPhotoClick = onPhotoClick,
-                        modifier = press,
-                    )
-                    if (!content.caption.isNullOrBlank()) CaptionText(content.caption!!)
-                }
-
-                is MessageContent.Ride -> {
-                    RideMessageCard(
-                        ride = content.ride,
-                        shape = bubbleShape(mine, item.isFirstInGroup, item.isLastInGroup),
-                        onClick = { content.ride?.let { onRideClick(it.id) } },
-                        modifier = press,
-                    )
-                    if (!content.comment.isNullOrBlank()) CaptionText(content.comment!!)
-                }
-
-                MessageContent.Deleted -> Text(
-                    stringResource(R.string.chat_message_deleted),
-                    style = ChatText.small.copy(fontStyle = FontStyle.Italic, fontSize = 14.sp),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(18.dp))
-                        .border(1.dp, Color(0xFF2F3846), RoundedCornerShape(18.dp))
-                        .padding(horizontal = 13.dp, vertical = 8.dp),
+            item.seenBy?.let { count ->
+                Text(
+                    pluralStringResource(R.plurals.chat_status_seen_by, count, count),
+                    style = ChatText.tiny.copy(
+                        color = CyberCyan,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Normal
+                    ),
+                    modifier = Modifier.padding(end = 4.dp),
                 )
-
-                is MessageContent.System -> Unit // rendered as SystemLine
             }
-            if (item.footer != null || item.status != null) Footer(item, onFailedClick)
         }
     }
 }
 
 @Composable
-private fun TextBubble(
-    text: String,
+private fun BubbleContent(
     item: ThreadItem.Bubble,
-    press: Modifier,
-    onReplyClick: (String) -> Unit
+    onLongPress: () -> Unit,
+    onRideClick: (String) -> Unit,
+    onPhotoClick: (Int) -> Unit,
+    onReplyClick: (String) -> Unit,
 ) {
     val mine = item.message.isMine
     val failed = item.status == BubbleStatus.Failed
-    val background = when {
-        failed -> MidnightSlate
-        mine -> ElectricCyan
-        else -> MidnightSlate
+    val shape = bubbleShape(mine, item.isFirstInGroup, item.isLastInGroup)
+    val ink = when {
+        failed -> BubbleInk.Failed
+        mine -> BubbleInk.Mine
+        else -> BubbleInk.Theirs
     }
-    val color = if (mine && !failed) ObsidianBlack else IceWhite
-    Column(
-        Modifier
-            .clip(bubbleShape(mine, item.isFirstInGroup, item.isLastInGroup))
-            .background(background)
-            .then(
-                if (failed) Modifier.border(
-                    1.dp,
-                    CoralRed,
-                    bubbleShape(mine, item.isFirstInGroup, item.isLastInGroup)
-                ) else Modifier
-            )
-            .then(press)
-            .padding(horizontal = 13.dp, vertical = 9.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        item.reply?.let { reply ->
-            Column(
-                Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(if (mine) Color(0x1F0B0D10) else Color(0x33000000))
-                    .clickable { onReplyClick(reply.messageId) }
-                    .padding(start = 0.dp)
-            ) {
-                Row {
-                    Box(
+    val surface = Modifier
+        .clip(shape)
+        .background(if (mine && !failed) ElectricCyan else MidnightSlate)
+        .then(if (failed) Modifier.border(1.dp, CoralRed, shape) else Modifier)
+    val header: @Composable () -> Unit = {
+        if (item.showName || item.reply != null) {
+            Column {
+                SenderName(item)
+                item.reply?.let { ReplyQuote(it, mine && !failed, onReplyClick, onLongPress) }
+            }
+        }
+    }
+    val meta: @Composable () -> Unit = { MessageMeta(item.meta, item.status, ink) }
+
+    when (val content = item.message.content) {
+        is MessageContent.Text -> TextWithMeta(
+            text = content.text,
+            style = BodyStyle.copy(color = ink.text),
+            meta = meta,
+            header = header,
+            modifier = surface.padding(start = 11.dp, end = 10.dp, top = 7.dp, bottom = 7.dp),
+        )
+
+        is MessageContent.Photos -> {
+            val caption = content.caption?.takeIf { it.isNotBlank() }
+            if (caption == null && !item.showName && item.reply == null) {
+                Box {
+                    PhotoGrid(content.images, shape, onPhotoClick, onLongPress = onLongPress)
+                    MetaPill(
+                        item.meta,
+                        item.status,
                         Modifier
-                            .width(3.dp)
-                            .height(38.dp)
-                            .background(if (mine) ObsidianBlack else CyberCyan)
+                            .align(Alignment.BottomEnd)
+                            .padding(8.dp)
                     )
-                    Column(Modifier.padding(horizontal = 10.dp, vertical = 5.dp)) {
-                        if (reply.author.isNotEmpty()) {
-                            Text(
-                                reply.author,
-                                style = ChatText.tiny.copy(
-                                    color = color,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            )
-                        }
-                        Text(
-                            reply.text,
-                            style = ChatText.small.copy(color = color.copy(alpha = 0.85f)),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                }
+            } else {
+                MediaBubble(surface, PhotoWidth, header, caption, ink, meta) { inner ->
+                    PhotoGrid(content.images, inner, onPhotoClick, onLongPress = onLongPress)
                 }
             }
         }
-        Text(text, style = ChatText.body.copy(color = color, fontSize = 15.sp, lineHeight = 20.sp))
+
+        is MessageContent.Ride -> {
+            val comment = content.comment?.takeIf { it.isNotBlank() }
+            val open: () -> Unit = { content.ride?.let { onRideClick(it.id) } }
+            if (comment == null && !item.showName && item.reply == null) {
+                RideMessageCard(
+                    ride = content.ride,
+                    shape = shape,
+                    onClick = open,
+                    onLongPress = onLongPress,
+                    footerEnd = {
+                        MessageMeta(
+                            item.meta,
+                            item.status,
+                            if (mine && !failed) BubbleInk.MineOnDark else ink
+                        )
+                    },
+                )
+            } else {
+                MediaBubble(surface, RideCardWidth, header, comment, ink, meta) { inner ->
+                    RideMessageCard(content.ride, inner, open, onLongPress = onLongPress)
+                }
+            }
+        }
+
+        MessageContent.Deleted -> TextWithMeta(
+            text = stringResource(R.string.chat_message_deleted),
+            style = BodyStyle.copy(
+                color = SteelGray,
+                fontStyle = FontStyle.Italic,
+                fontSize = 14.sp
+            ),
+            meta = { MessageMeta(item.meta, null, BubbleInk.Theirs) },
+            header = { if (item.showName) SenderName(item) },
+            modifier = Modifier
+                .clip(shape)
+                .border(1.dp, GraphiteSlate, shape)
+                .padding(start = 11.dp, end = 10.dp, top = 7.dp, bottom = 7.dp),
+        )
+
+        is MessageContent.System -> Unit // rendered as SystemLine
+    }
+}
+
+/** Photos / ride card inside a bubble, with the name or reply above and the caption + meta below. */
+@Composable
+private fun MediaBubble(
+    surface: Modifier,
+    mediaWidth: Dp,
+    header: @Composable () -> Unit,
+    caption: String?,
+    ink: BubbleInk,
+    meta: @Composable () -> Unit,
+    media: @Composable (inner: Shape) -> Unit,
+) {
+    Column(surface
+        .width(mediaWidth + MediaInset * 2)
+        .padding(MediaInset)) {
+        Box(Modifier.padding(start = 8.dp, end = 8.dp, top = 4.dp)) { header() }
+        val inner = if (caption == null) RoundedCornerShape(13.dp)
+        else RoundedCornerShape(
+            topStart = 13.dp,
+            topEnd = 13.dp,
+            bottomStart = 4.dp,
+            bottomEnd = 4.dp
+        )
+        media(inner)
+        if (caption != null) {
+            TextWithMeta(
+                caption,
+                BodyStyle.copy(color = ink.text),
+                meta,
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 8.dp, end = 7.dp, top = 5.dp, bottom = 4.dp),
+            )
+        } else {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(end = 7.dp, top = 4.dp, bottom = 3.dp),
+                contentAlignment = Alignment.CenterEnd,
+            ) { meta() }
+        }
     }
 }
 
 @Composable
-private fun CaptionText(text: String) {
+private fun SenderName(item: ThreadItem.Bubble) {
+    if (!item.showName) return
+    val sender = item.message.sender
     Text(
-        text,
-        style = ChatText.body.copy(fontSize = 15.sp),
-        modifier = Modifier.padding(horizontal = 4.dp)
+        sender?.displayName?.substringBefore(' ') ?: stringResource(R.string.chat_someone),
+        style = ChatText.tiny.copy(
+            color = avatarColor(sender?.userId.orEmpty()).lighten(),
+            fontWeight = FontWeight.Bold,
+            lineHeight = 16.sp,
+        ),
+        modifier = Modifier.padding(bottom = 1.dp),
     )
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Footer(item: ThreadItem.Bubble, onRetry: () -> Unit) {
+private fun ReplyQuote(
+    reply: ReplyPreview,
+    onCyan: Boolean,
+    onReplyClick: (String) -> Unit,
+    onLongPress: () -> Unit,
+) {
+    val accent = if (onCyan) ObsidianBlack else CyberCyan
+    val body = if (onCyan) ObsidianBlack.copy(alpha = 0.8f) else IceWhite.copy(alpha = 0.8f)
     Row(
-        Modifier.padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        Modifier
+            .padding(top = 2.dp, bottom = 5.dp)
+            .height(IntrinsicSize.Min)
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (onCyan) Color(0x1F0B0D10) else Color(0x47000000))
+            .combinedClickable(
+                onClick = { onReplyClick(reply.messageId) },
+                onLongClick = onLongPress
+            ),
     ) {
-        when (val status = item.status) {
-            BubbleStatus.Failed -> Text(
-                stringResource(R.string.chat_status_failed),
-                style = ChatText.tiny.copy(color = CoralRed, fontSize = 11.sp),
-                modifier = Modifier.clickable(role = Role.Button, onClick = onRetry),
-            )
-
-            BubbleStatus.Sending -> Text(
-                stringResource(R.string.chat_status_sending),
-                style = ChatText.tiny.copy(fontSize = 11.sp)
-            )
-
-            else -> {
-                item.footer?.let {
-                    Text(
-                        it,
-                        style = ChatText.tiny.copy(fontSize = 11.sp, fontWeight = FontWeight.Normal)
-                    )
-                }
-                when (status) {
-                    BubbleStatus.Sent -> Text(
-                        stringResource(R.string.chat_status_sent),
-                        style = ChatText.tiny.copy(fontSize = 11.sp)
-                    )
-
-                    BubbleStatus.Seen -> Text(
-                        stringResource(R.string.chat_status_seen),
-                        style = ChatText.tiny.copy(fontSize = 11.sp, color = CyberCyan)
-                    )
-
-                    is BubbleStatus.SeenBy -> Text(
-                        pluralStringResource(
-                            R.plurals.chat_status_seen_by,
-                            status.count,
-                            status.count
-                        ),
-                        style = ChatText.tiny.copy(fontSize = 11.sp, color = CyberCyan),
-                    )
-
-                    else -> Unit
-                }
+        Box(
+            Modifier
+                .width(3.dp)
+                .fillMaxHeight()
+                .background(accent)
+        )
+        Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+            if (reply.author.isNotEmpty()) {
+                Text(
+                    reply.author,
+                    style = ChatText.tiny.copy(color = accent, fontWeight = FontWeight.Bold)
+                )
             }
+            Text(
+                reply.text,
+                style = ChatText.small.copy(color = body),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
 
 /** Rounded bubble; the corner next to the sender's side is tight inside a group. */
 fun bubbleShape(mine: Boolean, first: Boolean, last: Boolean): Shape {
-    val big = 18.dp
-    val small = 6.dp
+    val big = 16.dp
+    val small = 5.dp
     return if (mine) {
         RoundedCornerShape(
             topStart = big,
             topEnd = if (first) big else small,
             bottomEnd = small,
-            bottomStart = big
+            bottomStart = big,
         )
     } else {
         RoundedCornerShape(
             topStart = if (first) big else small,
             topEnd = big,
             bottomEnd = big,
-            bottomStart = small
+            bottomStart = small,
         )
     }
 }
 
-/** Up to 4 thumbnails in a grid ("+N" on the last one); tap opens the viewer. */
+/** Up to 4 thumbnails in a grid ("+N" on the last one); tap opens the viewer, long-press goes to [onLongPress]. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PhotoGrid(
     images: List<ChatImage>,
     shape: Shape,
     onPhotoClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    onLongPress: (() -> Unit)? = null,
 ) {
     val label = pluralStringResource(R.plurals.chat_attach_photos_ready, images.size, images.size)
     Column(
         modifier
-            .width(240.dp)
+            .width(PhotoWidth)
             .clip(shape)
             .semantics { contentDescription = label },
         verticalArrangement = Arrangement.spacedBy(3.dp),
@@ -346,7 +429,8 @@ fun PhotoGrid(
                 row.forEach { index ->
                     val image = shown[index]
                     val height =
-                        if (shown.size == 1) 240.dp * ((image.height ?: 3).toFloat() / (image.width
+                        if (shown.size == 1) PhotoWidth * ((image.height
+                            ?: 3).toFloat() / (image.width
                             ?: 4)).coerceIn(0.6f, 1.3f)
                         else 118.dp
                     Box(
@@ -354,7 +438,10 @@ fun PhotoGrid(
                             .weight(1f)
                             .height(height)
                             .background(KuroiBlack)
-                            .clickable { onPhotoClick(index) },
+                            .combinedClickable(
+                                onClick = { onPhotoClick(index) },
+                                onLongClick = onLongPress
+                            ),
                         contentAlignment = Alignment.Center,
                     ) {
                         ChatPhoto(image, Modifier.matchParentSize())
@@ -395,41 +482,55 @@ fun ChatPhoto(
     }
 }
 
-/** Live ride card inside a message (tap → ride details). */
+/** Live ride card inside a message (tap → ride details); [footerEnd] sits at the end of its bottom row. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun RideMessageCard(
     ride: ChatRide?,
     shape: Shape,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onLongPress: (() -> Unit)? = null,
+    footerEnd: (@Composable () -> Unit)? = null,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     Column(
         modifier
-            .width(260.dp)
+            .width(RideCardWidth)
             .clip(shape)
             .background(KuroiBlack)
             .border(1.dp, GraphiteSlate, shape)
-            .clickable(
-                enabled = ride != null,
-                onClickLabel = stringResource(R.string.chat_ride_view),
-                onClick = onClick
+            .combinedClickable(
+                onClickLabel = if (ride != null) stringResource(R.string.chat_ride_view) else null,
+                onClick = { if (ride != null) onClick() },
+                onLongClick = onLongPress,
             ),
     ) {
         if (ride == null) {
-            Text(
-                stringResource(R.string.chat_ride_unavailable),
-                style = ChatText.small,
-                modifier = Modifier.padding(14.dp),
-            )
+            Row(
+                Modifier.padding(14.dp),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    stringResource(R.string.chat_ride_unavailable),
+                    style = ChatText.small,
+                    modifier = Modifier.weight(1f),
+                )
+                footerEnd?.invoke()
+            }
         } else {
-            RideCardBody(ride, locale)
+            RideCardBody(ride, locale, footerEnd)
         }
     }
 }
 
 @Composable
-private fun RideCardBody(ride: ChatRide, locale: java.util.Locale) {
+private fun RideCardBody(
+    ride: ChatRide,
+    locale: java.util.Locale,
+    footerEnd: (@Composable () -> Unit)?
+) {
     Column {
         Box(
             Modifier
@@ -499,13 +600,21 @@ private fun RideCardBody(ride: ChatRide, locale: java.util.Locale) {
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(
-                pluralStringResource(
-                    R.plurals.chat_ride_going,
-                    ride.participantCount,
-                    ride.participantCount
-                ), style = ChatText.small
-            )
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    pluralStringResource(
+                        R.plurals.chat_ride_going,
+                        ride.participantCount,
+                        ride.participantCount
+                    ),
+                    style = ChatText.small,
+                    modifier = Modifier.weight(1f),
+                )
+                footerEnd?.invoke()
+            }
         }
     }
 }
@@ -588,9 +697,12 @@ private fun MessageBubblesPreview() {
             ChatPreviewSamples.messages, ChatPreviewSamples.members, null, resources,
             java.util.Locale.US, ChatPreviewSamples.now,
         )
-        Column(Modifier
-            .background(ObsidianBlack)
-            .padding(14.dp)) {
+        Column(
+            Modifier
+                .background(ObsidianBlack)
+                .padding(vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             items.forEach { item ->
                 when (item) {
                     is ThreadItem.Day -> DayChip(item.label)

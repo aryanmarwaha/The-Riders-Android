@@ -52,16 +52,27 @@ fun MainNavGraph(
     NavHost(
         navController = navController,
         startDestination = startDestination,
-        modifier = modifier
+        modifier = modifier,
+        enterTransition = NavTransitions.enter,
+        exitTransition = NavTransitions.exit,
+        popEnterTransition = NavTransitions.popEnter,
+        popExitTransition = NavTransitions.popExit,
     ) {
-        composable<Routes.Login> {
+        // Login is a root swap, not a step forward: fade through instead of sliding.
+        composable<Routes.Login>(
+            enterTransition = NavTransitions.fadeThroughEnter,
+            exitTransition = NavTransitions.fadeThroughExit,
+            popEnterTransition = NavTransitions.fadeThroughEnter,
+            popExitTransition = NavTransitions.fadeThroughExit,
+        ) {
             LoginFlowHost(
                 // TODO(profile-setup): route to profile setup when !effect.profileComplete.
                 onLoginCompleted = { navController.leaveLoginForHome() },
                 onContinueAsGuest = { navController.leaveLoginForHome() },
             )
         }
-        composable<Routes.BottomNav> { entry ->
+        // Only ever entered from Login (or cleared back to): fade through like Login itself.
+        composable<Routes.BottomNav>(enterTransition = NavTransitions.fadeThroughEnter) { entry ->
             BottomNavPage(onCommand, navController, ridesResults = entry.savedStateHandle)
         }
         composable<Routes.CreateRide> {
@@ -118,6 +129,11 @@ fun MainNavGraph(
                 },
                 onOpenRide = { rideId ->
                     navController.navigate(Routes.RideDetails(rideId)) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenRider = { userId ->
+                    navController.navigate(Routes.RiderProfile(userId)) {
                         launchSingleTop = true
                     }
                 },

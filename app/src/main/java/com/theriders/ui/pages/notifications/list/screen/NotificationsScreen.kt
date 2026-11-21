@@ -106,7 +106,6 @@ private object NotifText {
     )
     val emptyBody =
         TextStyle(fontFamily = fontFamily, fontSize = 15.sp, lineHeight = 20.sp, color = SteelGray)
-
     fun title(read: Boolean) = TextStyle(
         fontFamily = fontFamily, fontSize = 16.sp, color = IceWhite,
         fontWeight = if (read) FontWeight.Medium else FontWeight.Bold,

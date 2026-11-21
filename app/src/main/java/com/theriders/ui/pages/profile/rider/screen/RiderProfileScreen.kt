@@ -39,6 +39,7 @@ import com.theriders.ui.pages.profile.common.ProfileRideRow
 import com.theriders.ui.pages.profile.common.ProfileText
 import com.theriders.ui.pages.profile.common.ProfileTopBar
 import com.theriders.ui.pages.profile.common.SectionLabel
+import com.theriders.ui.pages.profile.common.StatsInfoSheet
 import com.theriders.ui.pages.profile.common.StatsRow
 import com.theriders.ui.pages.profile.common.VerifiedBadge
 import com.theriders.ui.pages.profile.common.rideDateLine
@@ -85,6 +86,14 @@ fun RiderProfileScreen(
             return@Column
         }
         val name = profile.displayName ?: stringResource(R.string.profile_unnamed)
+        if (state.showStatsInfo) {
+            StatsInfoSheet(
+                stats = state.stats,
+                locale = locale,
+                onDismiss = { onIntent(RiderProfileIntent.StatsInfoDismissed) },
+                riderName = name.substringBefore(' '),
+            )
+        }
         Column(
             Modifier
                 .weight(1f)
@@ -138,7 +147,12 @@ fun RiderProfileScreen(
                     }
                 }
             }
-            StatsRow(state.stats, locale, modifier = Modifier.offset(y = (-36).dp))
+            StatsRow(
+                state.stats,
+                locale,
+                modifier = Modifier.offset(y = (-36).dp),
+                onClick = { onIntent(RiderProfileIntent.StatsClicked) },
+            )
             val rides = state.upcomingRides
             if (!rides.isNullOrEmpty()) {
                 Column(

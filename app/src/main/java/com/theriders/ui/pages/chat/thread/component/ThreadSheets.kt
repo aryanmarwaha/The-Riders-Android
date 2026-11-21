@@ -80,7 +80,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /** What the long-press sheet offers for [message]. */
-enum class MessageActionKind { REPLY, COPY, EDIT, PIN, UNPIN, DELETE, RETRY, DISCARD }
+enum class MessageActionKind { REPLY, COPY, EDIT, PIN, UNPIN, PROFILE, DELETE, RETRY, DISCARD }
 
 fun messageActions(
     message: Message,
@@ -103,6 +103,8 @@ fun messageActions(
     if (message.copyableText != null) add(MessageActionKind.COPY)
     if (canWrite && message.isEditable) add(MessageActionKind.EDIT)
     if (canWrite && isAdmin) add(if (isPinned) MessageActionKind.UNPIN else MessageActionKind.PIN)
+    // Someone else's message: open their rider profile (works even in an archived chat).
+    if (!system && !message.isMine && message.sender != null) add(MessageActionKind.PROFILE)
     if (canWrite && (message.isMine || isAdmin)) add(MessageActionKind.DELETE)
 }
 
@@ -113,13 +115,14 @@ fun MessageActionsSheet(
     deleteAsAdmin: Boolean,
     onAction: (MessageActionKind) -> Unit,
     onDismiss: () -> Unit,
+    senderName: String? = null,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = KuroiBlack
     ) {
-        MessageActionsContent(actions, deleteAsAdmin, onAction)
+        MessageActionsContent(actions, deleteAsAdmin, onAction, senderName)
     }
 }
 
@@ -127,7 +130,8 @@ fun MessageActionsSheet(
 fun MessageActionsContent(
     actions: List<MessageActionKind>,
     deleteAsAdmin: Boolean,
-    onAction: (MessageActionKind) -> Unit
+    onAction: (MessageActionKind) -> Unit,
+    senderName: String? = null,
 ) {
     Column(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 28.dp)) {
         actions.forEach { action ->
@@ -159,6 +163,12 @@ fun MessageActionsContent(
                 MessageActionKind.UNPIN -> Triple(
                     R.drawable.ic_chat_pin,
                     R.string.chat_action_unpin,
+                    null
+                )
+
+                MessageActionKind.PROFILE -> Triple(
+                    R.drawable.ic_user,
+                    R.string.chat_action_profile,
                     null
                 )
 
@@ -198,8 +208,13 @@ fun MessageActionsContent(
                     tint = color,
                     modifier = Modifier.size(20.dp)
                 )
+                val firstName = senderName?.trim()?.substringBefore(' ')?.takeIf { it.isNotEmpty() }
                 Text(
-                    stringResource(label),
+                    if (action == MessageActionKind.PROFILE && firstName != null) {
+                        stringResource(R.string.chat_action_profile_named, firstName)
+                    } else {
+                        stringResource(label)
+                    },
                     style = ChatText.body.copy(color = color, fontSize = 17.sp),
                     modifier = Modifier.weight(1f)
                 )

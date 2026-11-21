@@ -25,7 +25,6 @@ class ChatMessagingService : FirebaseMessagingService() {
     lateinit var handleChatPush: HandleChatPushUseCase
     @Inject
     lateinit var registerPushToken: RegisterPushTokenUseCase
-
     @Inject
     lateinit var refreshNotifications: RefreshNotificationSummaryUseCase
 
@@ -39,7 +38,6 @@ class ChatMessagingService : FirebaseMessagingService() {
                 refreshNotifications()
                 return
             }
-
             TYPE_NOTIFICATION_NEW -> {
                 refreshNotifications()
                 UpdateNotifications.show(
