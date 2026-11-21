@@ -23,7 +23,12 @@ data class RideCardUiModel(
     val extraRiders: Int,
     /** "Jordan + 10 riders". */
     val ridersText: String?,
+    /** The viewer's own part in the ride; only set on "your rides" lists (Rides tab). */
+    val myStatus: MyRideStatus? = null,
 )
+
+/** Shown as a small pill on the viewer's own rides. */
+enum class MyRideStatus { ORGANIZING, JOINED, REQUESTED }
 
 /** A rider bubble: initials on a colour picked deterministically from the user id. */
 data class AvatarUiModel(

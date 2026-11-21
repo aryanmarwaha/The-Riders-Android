@@ -7,7 +7,9 @@ import com.theriders.domain.model.session.SessionState
 import com.theriders.domain.profile.usecase.ObserveViewerUseCase
 import com.theriders.domain.profile.usecase.RefreshMyProfileUseCase
 import com.theriders.domain.usecase.home.GetGreetingPeriodUseCase
-import com.theriders.domain.usecase.ride.GetUpcomingRidesPageUseCase
+import com.theriders.domain.model.common.Page
+import com.theriders.domain.usecase.ride.GetActiveRidesUseCase
+import com.theriders.domain.usecase.ride.GetMyUpcomingRidesPageUseCase
 import com.theriders.domain.usecase.ride.SetRideBookmarkUseCase
 import com.theriders.domain.usecase.session.LogoutUseCase
 import com.theriders.domain.usecase.session.ObserveSessionStateUseCase
@@ -43,7 +45,8 @@ interface RidesViewModel {
         private val getGreetingPeriod: GetGreetingPeriodUseCase,
         private val observeViewer: ObserveViewerUseCase,
         private val refreshMyProfile: RefreshMyProfileUseCase,
-        private val getUpcomingRidesPage: GetUpcomingRidesPageUseCase,
+        private val getMyUpcomingRidesPage: GetMyUpcomingRidesPageUseCase,
+        private val getActiveRides: GetActiveRidesUseCase,
         private val setRideBookmark: SetRideBookmarkUseCase,
         private val logout: LogoutUseCase,
         private val observeSessionState: ObserveSessionStateUseCase,
@@ -99,8 +102,16 @@ interface RidesViewModel {
                     }
                 }
 
+                // Guests have no rides of their own: an empty last page (the screen shows the login card).
                 is RidesCommand.LoadFeedPage -> launchAndDispatch {
-                    when (val result = getUpcomingRidesPage(command.cursor)) {
+                    if (!isLoggedIn()) {
+                        return@launchAndDispatch RidesResult.FeedPageLoaded(
+                            command.generation,
+                            Page(emptyList(), nextCursor = null),
+                            command.replace,
+                        )
+                    }
+                    when (val result = getMyUpcomingRidesPage(command.cursor)) {
                         is DomainResult.Success ->
                             RidesResult.FeedPageLoaded(
                                 command.generation,
@@ -114,6 +125,24 @@ interface RidesViewModel {
                                 result.error,
                                 wasFirstPage = command.cursor == null
                             )
+                    }
+                }
+
+                is RidesCommand.LoadActive -> launchAndDispatch {
+                    if (!isLoggedIn()) return@launchAndDispatch RidesResult.ActiveLoaded(
+                        command.generation,
+                        emptyList()
+                    )
+                    when (val result = getActiveRides()) {
+                        is DomainResult.Success -> RidesResult.ActiveLoaded(
+                            command.generation,
+                            result.data.items
+                        )
+
+                        is DomainResult.Failure -> RidesResult.ActiveFailed(
+                            command.generation,
+                            result.error
+                        )
                     }
                 }
 
@@ -137,6 +166,9 @@ interface RidesViewModel {
         private inline fun launchAndDispatch(crossinline block: suspend () -> RidesResult) {
             viewModelScope.launch { dispatch(block()) }
         }
+
+        private suspend fun isLoggedIn(): Boolean =
+            observeSessionState().first() is SessionState.LoggedIn
 
         private fun SessionState.viewerKey(): String = when (this) {
             is SessionState.LoggedIn -> session.userId

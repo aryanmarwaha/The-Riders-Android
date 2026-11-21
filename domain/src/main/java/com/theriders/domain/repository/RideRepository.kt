@@ -16,6 +16,19 @@ interface RideRepository {
      */
     suspend fun getUpcomingRides(cursor: String?, limit: Int): RemoteOutcome<Page<RideSummary>>
 
+    /**
+     * The viewer's own rides (organizing, joined or requested), soonest first. Requires login.
+     * @param window [MyRidesWindow.ACTIVE] = started and not finished; [MyRidesWindow.NOT_STARTED] = scheduled.
+     */
+    suspend fun getMyRides(
+        window: MyRidesWindow,
+        cursor: String?,
+        limit: Int
+    ): RemoteOutcome<Page<RideSummary>>
+
     /** Idempotent save/unsave. Requires login. */
     suspend fun setBookmarked(rideId: String, bookmarked: Boolean): RemoteOutcome<Unit>
 }
+
+/** Which of the viewer's rides the Rides tab asks for. */
+enum class MyRidesWindow { ACTIVE, NOT_STARTED }

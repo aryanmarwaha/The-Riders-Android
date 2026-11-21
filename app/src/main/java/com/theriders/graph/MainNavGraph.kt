@@ -13,6 +13,7 @@ import com.theriders.ui.pages.chat.info.ChatInfoHost
 import com.theriders.ui.pages.chat.thread.ChatThreadHost
 import com.theriders.ui.pages.createRide.CreateRideHost
 import com.theriders.domain.notifications.model.NotificationDestination
+import com.theriders.ui.pages.exploreRides.ExploreRidesHost
 import com.theriders.ui.pages.login.LoginFlowHost
 import com.theriders.ui.pages.notifications.list.NotificationsHost
 import com.theriders.ui.pages.profile.edit.EditProfileHost
@@ -188,6 +189,17 @@ fun MainNavGraph(
         }
         composable<Routes.MyRides> {
             MyRidesHost(
+                onClose = { navController.popBackStack() },
+                onOpenRide = { id ->
+                    navController.navigate(Routes.RideDetails(id)) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenLogin = { navController.navigate(Routes.Login) { launchSingleTop = true } },
+            )
+        }
+        composable<Routes.ExploreRides> {
+            ExploreRidesHost(
                 onClose = { navController.popBackStack() },
                 onOpenRide = { id ->
                     navController.navigate(Routes.RideDetails(id)) {

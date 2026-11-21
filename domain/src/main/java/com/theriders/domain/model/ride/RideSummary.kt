@@ -9,6 +9,9 @@ import java.time.Instant
  * @param spotsLeft null = unlimited, 0 = full.
  * @param ridersPreview first JOINED riders (organizer usually first), at most 3.
  * @param isBookmarked always false for guests.
+ * @param distanceKm from the search's "near" point, else null.
+ * @param startedAt when the organizer started it (ongoing / completed rides), else null.
+ * @param conversationId the ride's crew chat; only filled when the viewer has joined or organizes the ride.
  */
 data class RideSummary(
     val id: String,
@@ -30,4 +33,7 @@ data class RideSummary(
     val ridersPreview: List<Rider>,
     val isBookmarked: Boolean,
     val myParticipationStatus: ParticipationStatus?,
+    val distanceKm: Double? = null,
+    val startedAt: Instant? = null,
+    val conversationId: String? = null,
 )

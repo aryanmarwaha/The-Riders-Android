@@ -36,6 +36,9 @@ val GoogleBlue = Color(0xFF4285F4)
 
 // Home / ride cards
 val SpotsGreen = Color(0xFF34D399)
+
+/** Waiting / pending states (a join request not answered yet). */
+val SunAmber = Color(0xFFFFC857)
 val ChipScrim = Color(0xCC0B0D10)
 val AvatarPalette = listOf(
     Color(0xFF7B2FE0), // royal violet

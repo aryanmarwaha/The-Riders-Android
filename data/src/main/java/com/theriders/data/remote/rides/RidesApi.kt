@@ -12,9 +12,50 @@ import retrofit2.http.Query
 /** Backend: `/api/v1/rides` (see NightRiderBackend/docs/API.md §6). */
 interface RidesApi {
 
-    /** Public: upcoming PUBLIC rides, soonest first. Null query params are omitted. */
+    /**
+     * Public: upcoming PUBLIC rides, soonest first; also the Explore routes search. Null query params are omitted;
+     * [difficulty] repeats (`difficulty=EASY&difficulty=HARD`).
+     */
     @GET("api/v1/rides")
     suspend fun discover(
+        @Query("cursor") cursor: String?,
+        @Query("limit") limit: Int?,
+        @Query("q") q: String? = null,
+        @Query("near") near: String? = null,
+        @Query("radiusKm") radiusKm: Int? = null,
+        @Query("from") from: String? = null,
+        @Query("to") to: String? = null,
+        @Query("vehicleType") vehicleType: String? = null,
+        @Query("minKm") minKm: Int? = null,
+        @Query("maxKm") maxKm: Int? = null,
+        @Query("minDurationMin") minDurationMin: Int? = null,
+        @Query("maxDurationMin") maxDurationMin: Int? = null,
+        @Query("difficulty") difficulty: List<String>? = null,
+        @Query("hasSpots") hasSpots: Boolean? = null,
+    ): PageDto<RideSummaryDto>
+
+    /** Public: how many rides [discover] would return with the same filters (capped at 999). */
+    @GET("api/v1/rides/count")
+    suspend fun count(
+        @Query("q") q: String?,
+        @Query("near") near: String?,
+        @Query("radiusKm") radiusKm: Int?,
+        @Query("from") from: String?,
+        @Query("to") to: String?,
+        @Query("vehicleType") vehicleType: String?,
+        @Query("minKm") minKm: Int?,
+        @Query("maxKm") maxKm: Int?,
+        @Query("minDurationMin") minDurationMin: Int?,
+        @Query("maxDurationMin") maxDurationMin: Int?,
+        @Query("difficulty") difficulty: List<String>?,
+        @Query("hasSpots") hasSpots: Boolean?,
+    ): RideCountDto
+
+    /** The caller's rides. [whenFilter]: UPCOMING, PAST, ACTIVE or NOT_STARTED; [role]: ORGANIZER, RIDER or ALL. */
+    @GET("api/v1/rides/mine")
+    suspend fun mine(
+        @Query("role") role: String,
+        @Query("when") whenFilter: String,
         @Query("cursor") cursor: String?,
         @Query("limit") limit: Int?,
     ): PageDto<RideSummaryDto>

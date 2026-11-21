@@ -2,7 +2,24 @@ package com.theriders.ui.component.common.cards
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import com.theriders.ui.theme.contants.Teal
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import com.theriders.R
 import com.theriders.ui.component.common.ShortUserGreetingHeader
 import com.theriders.ui.component.common.shimmers.GreetingHeaderShimmer
-import com.theriders.ui.component.cta.LargeActionCard
 import com.theriders.ui.theme.TheRidersTheme
 
 sealed interface GreetingHeaderState {
@@ -32,7 +48,6 @@ sealed interface GreetingHeaderState {
 fun GreetingHeaderCard(
     modifier: Modifier = Modifier,
     greetingHeaderState: GreetingHeaderState,
-    onCreateRideClick: () -> Unit = {},
     onExploreRoutesClick: () -> Unit = {},
 ) {
     when (greetingHeaderState) {
@@ -44,7 +59,6 @@ fun GreetingHeaderCard(
             GreetingHeaderCardContent(
                 modifier,
                 greetingHeaderState,
-                onCreateRideClick,
                 onExploreRoutesClick
             )
         }
@@ -56,7 +70,6 @@ fun GreetingHeaderCard(
 private fun GreetingHeaderCardContent(
     modifier: Modifier,
     uiState: GreetingHeaderState.Success,
-    onCreateRideClick: () -> Unit,
     onExploreRoutesClick: () -> Unit,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -67,29 +80,59 @@ private fun GreetingHeaderCardContent(
             profileImg = uiState.profileImg,
             fallbackProfileResId = uiState.fallbackProfileResId
         )
+        // "Create a ride" lives in the floating button now; this is the way into ride search.
+        ExploreRoutesTile(onClick = onExploreRoutesClick)
+    }
+}
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+/** Wide "Explore routes" tile: opens ride search. */
+@Composable
+fun ExploreRoutesTile(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(22.dp)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .border(1.dp, MaterialTheme.colorScheme.onTertiaryContainer, shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(
+            Modifier
+                .size(48.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(Teal),
+            contentAlignment = Alignment.Center,
         ) {
-            LargeActionCard(
-                modifier = Modifier.weight(1f),
-                iconResId = R.drawable.ic_plus,
-                isPrimary = true,
-                labelResId = R.string.create_a_ride,
-                descriptionResId = R.string.lead_the_way,
-                onClick = onCreateRideClick
-            )
-
-            LargeActionCard(
-                modifier = Modifier.weight(1f),
-                iconResId = R.drawable.ic_maps,
-                isPrimary = false,
-                labelResId = R.string.explore_routes,
-                descriptionResId = R.string.find_your_next_road,
-                onClick = onExploreRoutesClick
+            Icon(
+                painterResource(R.drawable.ic_explore),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(22.dp),
             )
         }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                stringResource(R.string.explore_routes),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            Text(
+                stringResource(R.string.explore_routes_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+        }
+        Icon(
+            painterResource(R.drawable.ic_search),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.tertiary,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 

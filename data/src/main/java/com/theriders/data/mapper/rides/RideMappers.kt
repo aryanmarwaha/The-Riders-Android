@@ -38,6 +38,9 @@ internal fun RideSummaryDto.toDomain(): RideSummary = RideSummary(
     ridersPreview = ridersPreview.map { it.toDomain() },
     isBookmarked = isBookmarked,
     myParticipationStatus = enumOrNull<ParticipationStatus>(myParticipationStatus),
+    distanceKm = distanceKm,
+    startedAt = startedAt?.let { runCatching { Instant.parse(it) }.getOrNull() },
+    conversationId = conversationId,
 )
 
 private fun CoverImageDto.toDomain() =

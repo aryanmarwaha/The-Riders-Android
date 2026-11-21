@@ -9,6 +9,7 @@ import com.theriders.domain.model.ride.RideSummary
 data class RidesState(
     val greeting: GreetingState = GreetingState.Loading,
     val feed: FeedState = FeedState(),
+    val active: ActiveState = ActiveState(),
 ) {
     val isGuest: Boolean get() = (greeting as? GreetingState.Ready)?.viewer == Viewer.Guest
 }
@@ -19,7 +20,18 @@ sealed interface GreetingState {
 }
 
 /**
- * The "Upcoming rides" carousel, paginated by cursor.
+ * "Active now": the viewer's ongoing rides (a handful at most, no paging). Hidden while empty.
+ *
+ * @param generation same rule as [FeedState.generation]; results for an older load are dropped.
+ */
+data class ActiveState(
+    val rides: List<RideSummary> = emptyList(),
+    val generation: Int = 0,
+)
+
+/**
+ * "Your upcoming rides" carousel: the viewer's rides that haven't started (joined, requested or organizing),
+ * paginated by cursor. Empty for guests.
  *
  * @param generation bumped on every (re)load from the first page; page results from an older generation are dropped,
  *                   so a slow response from before a refresh can never overwrite newer data.

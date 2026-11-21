@@ -4,13 +4,18 @@ import android.content.res.Resources
 import com.theriders.R
 import com.theriders.domain.model.home.GreetingPeriod
 import com.theriders.domain.model.profile.Viewer
+import com.theriders.domain.model.ride.ParticipationStatus
 import com.theriders.domain.model.ride.RideDifficulty
 import com.theriders.domain.model.ride.RideSummary
+import com.theriders.ui.pages.rides.component.ActiveRideUiModel
 import com.theriders.ui.pages.rides.model.AvatarUiModel
 import com.theriders.ui.pages.rides.model.GreetingUiModel
+import com.theriders.ui.pages.rides.model.MyRideStatus
 import com.theriders.ui.pages.rides.model.RideCardUiModel
 import java.text.DecimalFormat
 import java.time.DateTimeException
+import java.time.Duration
+import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -59,6 +64,7 @@ object RidesUiMapper {
         isBookmarkPending: Boolean,
         resources: Resources,
         locale: Locale,
+        viewerId: String? = null,
     ): RideCardUiModel {
         val avatars = ride.ridersPreview.map { rider ->
             AvatarUiModel(
@@ -92,7 +98,55 @@ object RidesUiMapper {
             avatars = avatars,
             extraRiders = (ride.participantCount - avatars.size).coerceAtLeast(0),
             ridersText = ridersText(ride, resources),
+            myStatus = viewerId?.let { myStatus(ride, it) },
         )
+    }
+
+    /** "Active now" card. [now] decides "Started 40 min ago". */
+    fun activeRide(
+        ride: RideSummary,
+        viewerId: String?,
+        now: Instant,
+        resources: Resources
+    ): ActiveRideUiModel {
+        val started = ride.startedAt ?: ride.startsAt
+        val minutes = Duration.between(started, now).toMinutes().coerceAtLeast(0)
+        val startedText = when {
+            minutes < 1 -> resources.getString(R.string.rides_started_just_now)
+            minutes < 60 -> resources.getQuantityString(
+                R.plurals.rides_started_minutes_ago,
+                minutes.toInt(),
+                minutes.toInt()
+            )
+
+            else -> (minutes / 60).toInt()
+                .let { resources.getQuantityString(R.plurals.rides_started_hours_ago, it, it) }
+        }
+        val role = resources.getString(
+            if (viewerId != null && ride.organizer.userId == viewerId) R.string.rides_you_are_leading
+            else R.string.rides_you_are_riding
+        )
+        val riders = resources.getQuantityString(
+            R.plurals.rides_active_riders,
+            ride.participantCount,
+            ride.participantCount
+        )
+        val route = routeLine(ride.startName, ride.endName, resources)
+        return ActiveRideUiModel(
+            id = ride.id,
+            title = ride.title,
+            statusLine = "$startedText · $role",
+            detailLine = listOfNotNull(route, riders).joinToString(" · "),
+            conversationId = ride.conversationId,
+        )
+    }
+
+    /** Organizing / joined / requested, from the viewer's point of view; null when not taking part. */
+    fun myStatus(ride: RideSummary, viewerId: String): MyRideStatus? = when {
+        ride.organizer.userId == viewerId -> MyRideStatus.ORGANIZING
+        ride.myParticipationStatus == ParticipationStatus.JOINED -> MyRideStatus.JOINED
+        ride.myParticipationStatus == ParticipationStatus.PENDING -> MyRideStatus.REQUESTED
+        else -> null
     }
 
     /** "Aryan Marwaha" → "AM", "NightOwl" → "N", blank → "". */

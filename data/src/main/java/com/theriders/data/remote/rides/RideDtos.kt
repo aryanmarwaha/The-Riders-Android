@@ -31,6 +31,16 @@ data class RideSummaryDto(
     val ridersPreview: List<RiderDto> = emptyList(),
     val isBookmarked: Boolean = false,
     val myParticipationStatus: String? = null,
+    val distanceKm: Double? = null,
+    val startedAt: String? = null,
+    val conversationId: String? = null,
+)
+
+/** `GET /rides/count`. */
+@Serializable
+data class RideCountDto(
+    val count: Int = 0,
+    val capped: Boolean = false,
 )
 
 @Serializable

@@ -9,6 +9,9 @@ sealed interface RidesCommand {
     data class LoadFeedPage(val generation: Int, val cursor: String?, val replace: Boolean) :
         RidesCommand
 
+    /** The viewer's ongoing rides (none for guests). */
+    data class LoadActive(val generation: Int) : RidesCommand
+
     data class SetBookmark(val rideId: String, val bookmarked: Boolean) : RidesCommand
 
     /** The server rejected the stored token: drop the session (no result action). */

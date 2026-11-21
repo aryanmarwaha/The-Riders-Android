@@ -5,6 +5,7 @@ import com.theriders.data.remote.rides.RidesApi
 import com.theriders.data.mapper.common.MapToSafeApiCall
 import com.theriders.domain.model.common.Page
 import com.theriders.domain.model.ride.RideSummary
+import com.theriders.domain.repository.MyRidesWindow
 import com.theriders.domain.repository.RemoteOutcome
 import com.theriders.domain.repository.RideRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -26,6 +27,18 @@ class RideRepositoryImpl @Inject constructor(
         withContext(io) {
             errorMapper.call {
                 api.discover(cursor = cursor, limit = limit).toDomain { it.toDomain() }
+            }
+        }
+
+    override suspend fun getMyRides(
+        window: MyRidesWindow,
+        cursor: String?,
+        limit: Int,
+    ): RemoteOutcome<Page<RideSummary>> =
+        withContext(io) {
+            errorMapper.call {
+                api.mine(role = "ALL", whenFilter = window.name, cursor = cursor, limit = limit)
+                    .toDomain { it.toDomain() }
             }
         }
 

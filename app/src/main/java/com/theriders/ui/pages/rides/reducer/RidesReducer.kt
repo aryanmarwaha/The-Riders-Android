@@ -45,6 +45,13 @@ class RidesReducer @Inject constructor() :
 
             RidesIntent.Refresh -> startFirstPage(state, loadGreeting = true)
 
+            // Back on the tab: pick up rides joined / left / started elsewhere without flashing a spinner.
+            RidesIntent.Resumed ->
+                if (state.feed.generation == 0 || state.feed.loadStatus != FeedLoadStatus.Idle) RidesReduction(
+                    state
+                )
+                else startFirstPage(state, loadGreeting = false, silent = true)
+
             RidesIntent.LoadMore -> loadNextPage(state)
 
             RidesIntent.Retry -> when (val status = state.feed.loadStatus) {
@@ -72,23 +79,51 @@ class RidesReducer @Inject constructor() :
                 effects = listOf(RidesEffect.OpenExploreRoutes)
         )
 
+            // My rides' Upcoming tab lists ongoing rides first, so it covers "Active now" too.
             RidesIntent.SeeAllClicked -> RidesReduction(
                 state,
-                effects = listOf(RidesEffect.OpenAllRides)
+                effects = listOf(RidesEffect.OpenMyRides(MY_RIDES_UPCOMING_TAB))
+            )
+
+            RidesIntent.LoginClicked -> RidesReduction(
+                state,
+                effects = listOf(RidesEffect.OpenLogin)
+            )
+
+            is RidesIntent.RideChatClicked -> RidesReduction(
+                state,
+                effects = listOf(RidesEffect.OpenChat(intent.conversationId))
             )
     }
 
-    private fun startFirstPage(state: RidesState, loadGreeting: Boolean): RidesReduction {
+    /**
+     * Reloads "Your upcoming rides" from its first page and "Active now".
+     * @param silent keep what is on screen without a loading state (resume); errors then only show a message.
+     */
+    private fun startFirstPage(
+        state: RidesState,
+        loadGreeting: Boolean,
+        silent: Boolean = false
+    ): RidesReduction {
         val generation = state.feed.generation + 1
         val feed = state.feed.copy(
             generation = generation,
-            loadStatus = if (state.feed.rides.isEmpty()) FeedLoadStatus.LoadingFirst else FeedLoadStatus.Refreshing,
+            loadStatus = when {
+                silent -> FeedLoadStatus.Idle
+                state.feed.rides.isEmpty() -> FeedLoadStatus.LoadingFirst
+                else -> FeedLoadStatus.Refreshing
+            },
         )
+        val activeGeneration = state.active.generation + 1
         val commands = buildList {
             if (loadGreeting) add(RidesCommand.LoadGreeting)
+            add(RidesCommand.LoadActive(activeGeneration))
             add(RidesCommand.LoadFeedPage(generation = generation, cursor = null, replace = true))
         }
-        return RidesReduction(state.copy(feed = feed), commands = commands)
+        return RidesReduction(
+            state.copy(feed = feed, active = state.active.copy(generation = activeGeneration)),
+            commands = commands,
+        )
     }
 
     private fun loadNextPage(state: RidesState): RidesReduction {
@@ -152,6 +187,13 @@ class RidesReducer @Inject constructor() :
             }
 
             is RidesResult.FeedPageLoaded -> onPageLoaded(state, result)
+
+            is RidesResult.ActiveLoaded ->
+                if (result.generation != state.active.generation) RidesReduction(state)
+                else RidesReduction(state.copy(active = state.active.copy(rides = result.rides)))
+
+            // The upcoming feed reports failures (same request path); the last active rides stay up.
+            is RidesResult.ActiveFailed -> RidesReduction(state)
 
             is RidesResult.FeedPageFailed -> onPageFailed(state, result)
 
@@ -219,7 +261,7 @@ class RidesReducer @Inject constructor() :
             )
         }
         // A failed refresh keeps what is already on screen and only shows a message.
-        if (result.wasFirstPage && feed.rides.isNotEmpty()) {
+        if (result.wasFirstPage && (feed.rides.isNotEmpty() || feed.endReached)) {
             return RidesReduction(
                 state.copy(feed = feed.copy(loadStatus = FeedLoadStatus.Idle)),
                 effects = listOf(RidesEffect.ShowError(result.error)),
@@ -235,6 +277,11 @@ class RidesReducer @Inject constructor() :
                 )
             )
         )
+    }
+
+    private companion object {
+        /** `MyRidesTab.UPCOMING.name`. */
+        const val MY_RIDES_UPCOMING_TAB = "UPCOMING"
     }
 
     private fun errorEffect(error: RemoteError): RidesEffect = when (error) {

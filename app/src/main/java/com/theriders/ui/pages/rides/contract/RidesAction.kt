@@ -17,6 +17,9 @@ sealed interface RidesIntent : RidesAction {
     /** Pull-to-refresh, or the session changed (login/logout). */
     data object Refresh : RidesIntent
 
+    /** The tab is visible again (back from ride details, another tab, the app): reload quietly, no spinner. */
+    data object Resumed : RidesIntent
+
     /** The carousel scrolled near its end. Safe to send repeatedly. */
     data object LoadMore : RidesIntent
 
@@ -27,7 +30,13 @@ sealed interface RidesIntent : RidesAction {
     data class RideClicked(val rideId: String) : RidesIntent
     data object CreateRideClicked : RidesIntent
     data object ExploreRoutesClicked : RidesIntent
+    data object LoginClicked : RidesIntent
+
+    /** "See all" next to "Your upcoming rides" or "Active now": both open My rides on its Upcoming tab. */
     data object SeeAllClicked : RidesIntent
+
+    /** "Crew chat" on an active ride. */
+    data class RideChatClicked(val conversationId: String) : RidesIntent
 }
 
 /** Raised by the ViewModel when a [RidesCommand] finishes. */
@@ -48,6 +57,11 @@ sealed interface RidesResult : RidesAction {
         val error: RemoteError,
         val wasFirstPage: Boolean,
     ) : RidesResult
+
+    data class ActiveLoaded(val generation: Int, val rides: List<RideSummary>) : RidesResult
+
+    /** Active rides couldn't load: keep what is shown (the feed reports the error). */
+    data class ActiveFailed(val generation: Int, val error: RemoteError) : RidesResult
 
     data class BookmarkSaved(val rideId: String) : RidesResult
 

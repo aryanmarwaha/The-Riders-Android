@@ -88,6 +88,37 @@
     <string name="rides_error_network">No connection. Check your internet and try again.</string>
     <string name="rides_error_generic">Something went wrong. Try again.</string>
     <string name="rides_coming_soon">Coming soon</string>
+    <string name="explore_routes_hint">Search rides by place, distance, bike or bicycle</string>
+    <string name="rides_create_ride_fab">Create ride</string>
+    <string name="rides_your_upcoming">Your upcoming rides</string>
+    <string name="rides_upcoming_empty_title">No rides lined up</string>
+    <string name="rides_upcoming_empty_body">Find one to join, or start your own with the Create ride button.</string>
+    <string name="rides_guest_title">Log in to see your rides</string>
+    <string name="rides_guest_body">Rides you join or organize show up here. You can still explore routes without an account.</string>
+    <string name="rides_log_in">Log in</string>
+    <string name="rides_active_now">Active now</string>
+    <string name="rides_see_all_active_cd">See all your rides</string>
+    <string name="rides_live">LIVE</string>
+    <string name="rides_started_just_now">Started just now</string>
+    <plurals name="rides_started_minutes_ago">
+        <item quantity="one">Started %d min ago</item>
+        <item quantity="other">Started %d min ago</item>
+    </plurals>
+    <plurals name="rides_started_hours_ago">
+        <item quantity="one">Started %d h ago</item>
+        <item quantity="other">Started %d h ago</item>
+    </plurals>
+    <string name="rides_you_are_riding">you\'re riding</string>
+    <string name="rides_you_are_leading">you\'re leading</string>
+    <plurals name="rides_active_riders">
+        <item quantity="one">%d rider</item>
+        <item quantity="other">%d riders</item>
+    </plurals>
+    <string name="rides_open_ride">Open ride</string>
+    <string name="rides_crew_chat">Crew chat</string>
+    <string name="rides_status_joined">Joined</string>
+    <string name="rides_status_organizing">Organizing</string>
+    <string name="rides_status_requested">Requested</string>
     <string name="ride_full">FULL</string>
     <plurals name="ride_spots_left">
         <item quantity="one">%d SPOT LEFT</item>

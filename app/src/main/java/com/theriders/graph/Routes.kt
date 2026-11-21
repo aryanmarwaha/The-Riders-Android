@@ -47,6 +47,10 @@ sealed interface Routes {
     @Serializable
     data class MyRides(val tab: String = "UPCOMING") : Routes
 
+    /** Ride search ("Explore routes"), opened from the Rides tab on top of the bottom nav. */
+    @Serializable
+    data object ExploreRides : Routes
+
     @Serializable
     data object Settings : Routes
 

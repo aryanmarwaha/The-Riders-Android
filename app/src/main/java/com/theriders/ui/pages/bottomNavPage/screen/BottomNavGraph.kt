@@ -55,13 +55,16 @@ fun ColumnScope.BottomNavGraph(
     }
 
     when (activeTab) {
-        // Greeting, create / explore and the upcoming-rides feed.
+        // Greeting, Explore routes, the viewer's active and upcoming rides, and the Create ride button.
         TabType.RIDES -> {
             RidesTabComponent(
                 modifier = modifier,
                 onOpenLogin = onOpenLogin,
                 onOpenCreateRide = onOpenCreateRide,
                 onOpenRide = onOpenRide,
+                onOpenExploreRoutes = { onNavigate(ExploreRides) },
+                onOpenMyRides = { tab -> onNavigate(MyRides(tab)) },
+                onOpenChat = onOpenChat,
                 ridesResults = ridesResults,
             )
         }

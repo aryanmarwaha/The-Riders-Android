@@ -43,11 +43,13 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.theriders.R
 import com.theriders.ui.pages.rides.model.AvatarUiModel
+import com.theriders.ui.pages.rides.model.MyRideStatus
 import com.theriders.ui.pages.rides.model.RideCardUiModel
 import com.theriders.ui.theme.TheRidersTheme
 import com.theriders.ui.theme.contants.ChipScrim
 import com.theriders.ui.theme.contants.CoralRed
 import com.theriders.ui.theme.contants.SpotsGreen
+import com.theriders.ui.theme.contants.SunAmber
 
 /** "Upcoming rides" card: cover with spots chip + bookmark, date, title, route, stats and riders. */
 @Composable
@@ -68,13 +70,17 @@ fun RideFeedCard(
         Cover(ride = ride, onBookmarkClick = onBookmarkClick)
 
         Column(modifier = Modifier.padding(horizontal = 22.dp, vertical = 18.dp)) {
-            Text(
-                text = ride.dateLine,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = ride.dateLine,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f),
+                )
+                ride.myStatus?.let { MyStatusPill(it) }
+            }
             Spacer(Modifier.height(8.dp))
             Text(
                 text = ride.title,
@@ -154,6 +160,26 @@ fun RideFeedCard(
             }
         }
     }
+}
+
+/** "Joined" / "Organizing" (cyan) or "Requested" (amber: waiting for the organizer). */
+@Composable
+fun MyStatusPill(status: MyRideStatus, modifier: Modifier = Modifier) {
+    val (label, color) = when (status) {
+        MyRideStatus.ORGANIZING -> R.string.rides_status_organizing to MaterialTheme.colorScheme.primary
+        MyRideStatus.JOINED -> R.string.rides_status_joined to SpotsGreen
+        MyRideStatus.REQUESTED -> R.string.rides_status_requested to SunAmber
+    }
+    Text(
+        text = stringResource(label),
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Bold,
+        color = color,
+        modifier = modifier
+            .clip(RoundedCornerShape(50))
+            .border(1.dp, color.copy(alpha = 0.5f), RoundedCornerShape(50))
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+    )
 }
 
 @Composable

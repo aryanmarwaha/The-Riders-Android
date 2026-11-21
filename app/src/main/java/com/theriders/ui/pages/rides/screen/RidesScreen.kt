@@ -1,5 +1,17 @@
 package com.theriders.ui.pages.rides.screen
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.Alignment
+import com.theriders.ui.pages.rides.component.ActiveRideCard
+import com.theriders.ui.pages.rides.component.ActiveRidesHeader
+import com.theriders.ui.pages.rides.component.CreateRideFab
+import com.theriders.ui.pages.rides.component.rememberFabExpanded
+import com.theriders.ui.pages.rides.contract.ActiveState
+import java.time.Instant
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,6 +57,7 @@ fun RidesScreen(
     state: RidesState,
     onIntent: (RidesIntent) -> Unit,
     modifier: Modifier = Modifier,
+    now: Instant = Instant.now(),
 ) {
     val context = LocalContext.current
     val resources = context.resources
@@ -62,86 +75,144 @@ fun RidesScreen(
             )
         }
     }
+    val viewerId = ((state.greeting as? GreetingState.Ready)?.viewer as? Viewer.Member)?.profile?.id
     val feed = state.feed
-    val cards = remember(feed.rides, feed.pendingBookmarks, locale) {
+    val cards = remember(feed.rides, feed.pendingBookmarks, locale, viewerId) {
         feed.rides.map { ride ->
             RidesUiMapper.rideCard(
                 ride,
                 isBookmarkPending = ride.id in feed.pendingBookmarks,
                 resources,
-                locale
+                locale,
+                viewerId = viewerId,
             )
         }
     }
+    val active = remember(state.active.rides, viewerId, now) {
+        state.active.rides.map { RidesUiMapper.activeRide(it, viewerId, now, resources) }
+    }
+    val listState = rememberLazyListState()
+    val fabExpanded = listState.rememberFabExpanded()
 
-    PullToRefreshBox(
-        isRefreshing = feed.loadStatus == FeedLoadStatus.Refreshing,
-        onRefresh = { onIntent(RidesIntent.Refresh) },
-        modifier = modifier.fillMaxSize(),
-    ) {
-        LazyColumn(
+    Box(modifier.fillMaxSize()) {
+        PullToRefreshBox(
+            isRefreshing = feed.loadStatus == FeedLoadStatus.Refreshing,
+            onRefresh = { onIntent(RidesIntent.Refresh) },
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(vertical = 24.dp),
         ) {
-            item(key = "greeting") {
-                GreetingHeaderCard(
-                    modifier = Modifier.padding(horizontal = 24.dp),
-                    greetingHeaderState = greetingHeader,
-                    onCreateRideClick = { onIntent(RidesIntent.CreateRideClicked) },
-                    onExploreRoutesClick = { onIntent(RidesIntent.ExploreRoutesClicked) },
-                )
-            }
-            item(key = "rides-header") {
-                Spacer(Modifier.height(36.dp))
-                FeedSectionHeader(
-                    eyebrowResId = R.string.rides_up_next,
-                    titleResId = R.string.rides_upcoming,
-                    actionResId = if (cards.isNotEmpty()) R.string.rides_see_all else null,
-                    onActionClick = { onIntent(RidesIntent.SeeAllClicked) },
-                    modifier = Modifier.padding(horizontal = 24.dp),
-                )
-                Spacer(Modifier.height(12.dp))
-            }
-            item(key = "rides") {
-                val status = feed.loadStatus
-                when {
-                    cards.isNotEmpty() -> RideCarousel(
-                        rides = cards,
-                        footer = when {
-                            status == FeedLoadStatus.LoadingMore -> CarouselFooter.LOADING
-                            status is FeedLoadStatus.Error && !status.isFirstPage -> CarouselFooter.ERROR
-                            else -> CarouselFooter.NONE
-                        },
-                        onLoadMore = { onIntent(RidesIntent.LoadMore) },
-                        onRetry = { onIntent(RidesIntent.Retry) },
-                        onRideClick = { onIntent(RidesIntent.RideClicked(it)) },
-                        onBookmarkClick = { onIntent(RidesIntent.BookmarkClicked(it)) },
-                        modifier = Modifier.fillMaxWidth(),
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+                // Bottom room so the last card can scroll clear of the floating button.
+                contentPadding = PaddingValues(top = 24.dp, bottom = 104.dp),
+            ) {
+                item(key = "greeting") {
+                    GreetingHeaderCard(
+                        modifier = Modifier.padding(horizontal = 24.dp),
+                        greetingHeaderState = greetingHeader,
+                        onExploreRoutesClick = { onIntent(RidesIntent.ExploreRoutesClicked) },
                     )
-
-                    status is FeedLoadStatus.Error -> FeedMessageCard(
-                        title = stringResource(R.string.rides_feed_error_title),
-                        body = stringResource(errorMessageRes(status.error)),
-                        actionLabel = stringResource(R.string.rides_retry),
-                        onAction = { onIntent(RidesIntent.Retry) },
+                }
+                if (state.isGuest) {
+                    item(key = "guest") {
+                        Spacer(Modifier.height(32.dp))
+                        FeedMessageCard(
+                            title = stringResource(R.string.rides_guest_title),
+                            body = stringResource(R.string.rides_guest_body),
+                            actionLabel = stringResource(R.string.rides_log_in),
+                            onAction = { onIntent(RidesIntent.LoginClicked) },
+                            modifier = Modifier.padding(horizontal = 24.dp),
+                        )
+                    }
+                    return@LazyColumn
+                }
+                if (active.isNotEmpty()) {
+                    item(key = "active-header") {
+                        Spacer(Modifier.height(28.dp))
+                        ActiveRidesHeader(
+                            onSeeAll = { onIntent(RidesIntent.SeeAllClicked) },
+                            modifier = Modifier.padding(horizontal = 24.dp),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    item(key = "active") {
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 24.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            items(active, key = { it.id }) { ride ->
+                                ActiveRideCard(
+                                    ride = ride,
+                                    onOpen = { onIntent(RidesIntent.RideClicked(ride.id)) },
+                                    onOpenChat = { onIntent(RidesIntent.RideChatClicked(it)) },
+                                    // One ride fills the row; several peek so the row reads as scrollable.
+                                    modifier = if (active.size == 1) Modifier.fillParentMaxWidth()
+                                    else Modifier.fillParentMaxWidth(0.88f),
+                                )
+                            }
+                        }
+                    }
+                }
+                item(key = "rides-header") {
+                    Spacer(Modifier.height(32.dp))
+                    FeedSectionHeader(
+                        eyebrowResId = R.string.rides_up_next,
+                        titleResId = R.string.rides_your_upcoming,
+                        actionResId = if (cards.isNotEmpty()) R.string.rides_see_all else null,
+                        onActionClick = { onIntent(RidesIntent.SeeAllClicked) },
                         modifier = Modifier.padding(horizontal = 24.dp),
                     )
+                    Spacer(Modifier.height(12.dp))
+                }
+                item(key = "rides") {
+                    val status = feed.loadStatus
+                    when {
+                        cards.isNotEmpty() -> RideCarousel(
+                            rides = cards,
+                            footer = when {
+                                status == FeedLoadStatus.LoadingMore -> CarouselFooter.LOADING
+                                status is FeedLoadStatus.Error && !status.isFirstPage -> CarouselFooter.ERROR
+                                else -> CarouselFooter.NONE
+                            },
+                            onLoadMore = { onIntent(RidesIntent.LoadMore) },
+                            onRetry = { onIntent(RidesIntent.Retry) },
+                            onRideClick = { onIntent(RidesIntent.RideClicked(it)) },
+                            onBookmarkClick = { onIntent(RidesIntent.BookmarkClicked(it)) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
 
-                    feed.isEmpty -> FeedMessageCard(
-                        title = stringResource(R.string.rides_feed_empty_title),
-                        body = stringResource(R.string.rides_feed_empty_body),
-                        actionLabel = stringResource(R.string.create_a_ride),
-                        onAction = { onIntent(RidesIntent.CreateRideClicked) },
-                        modifier = Modifier.padding(horizontal = 24.dp),
-                    )
+                        status is FeedLoadStatus.Error -> FeedMessageCard(
+                            title = stringResource(R.string.rides_feed_error_title),
+                            body = stringResource(errorMessageRes(status.error)),
+                            actionLabel = stringResource(R.string.rides_retry),
+                            onAction = { onIntent(RidesIntent.Retry) },
+                            modifier = Modifier.padding(horizontal = 24.dp),
+                        )
 
-                    else -> RideCardShimmer(Modifier
-                        .padding(horizontal = 24.dp)
-                        .fillMaxWidth())
+                        feed.isEmpty -> FeedMessageCard(
+                            title = stringResource(R.string.rides_upcoming_empty_title),
+                            body = stringResource(R.string.rides_upcoming_empty_body),
+                            actionLabel = stringResource(R.string.explore_routes),
+                            onAction = { onIntent(RidesIntent.ExploreRoutesClicked) },
+                            modifier = Modifier.padding(horizontal = 24.dp),
+                        )
+
+                        else -> RideCardShimmer(
+                            Modifier
+                                .padding(horizontal = 24.dp)
+                                .fillMaxWidth()
+                        )
+                    }
                 }
             }
-            // "Popular routes" is hidden until the backend has a routes module.
         }
+        CreateRideFab(
+            expanded = fabExpanded,
+            onClick = { onIntent(RidesIntent.CreateRideClicked) },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 20.dp, bottom = 20.dp),
+        )
     }
 }
 
@@ -175,6 +246,30 @@ private fun RidesScreenPreview() {
                 feed = FeedState(rides = PreviewSamples.rideSummaries, endReached = true),
             ),
             onIntent = {},
+        )
+    }
+}
+
+@Preview(
+    showBackground = true,
+    backgroundColor = PreviewSamples.BACKGROUND,
+    widthDp = 390,
+    heightDp = 1000
+)
+@Composable
+private fun RidesScreenActivePreview() {
+    TheRidersTheme {
+        val live = PreviewSamples.rideSummaries.first()
+        RidesScreen(
+            state = RidesState(
+                greeting = GreetingState.Ready(GreetingPeriod.MORNING, previewMember),
+                feed = FeedState(rides = PreviewSamples.rideSummaries.drop(1), endReached = true),
+                active = ActiveState(
+                    rides = listOf(live.copy(startedAt = live.startsAt, conversationId = "c1")),
+                ),
+            ),
+            onIntent = {},
+            now = live.startsAt.plusSeconds(40 * 60),
         )
     }
 }

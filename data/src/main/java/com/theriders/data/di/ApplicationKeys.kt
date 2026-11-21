@@ -43,6 +43,8 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Named
+import com.theriders.data.persistance.dataStore.explore.RideSearchPreferencesStore
+import com.theriders.domain.explore.repository.RideSearchPreferencesRepository
 import javax.inject.Singleton
 
 /**
@@ -221,6 +223,13 @@ class ApplicationKeys {
     @Provides
     @Singleton
     fun provideChatSocketClient(impl: ChatSocketClient.Impl): ChatSocketClient = impl
+
+    // ---------------------------------------------------------------- explore routes (device memory)
+
+    @Provides
+    @Singleton
+    fun bindRideSearchPreferencesRepository(impl: RideSearchPreferencesStore): RideSearchPreferencesRepository =
+        impl
 
     companion object {
         const val CUSTOM_OK_HTTP_CLIENT_FOR_S3_UPLOADS = "storageOkHttpClientForS3Uploads"
