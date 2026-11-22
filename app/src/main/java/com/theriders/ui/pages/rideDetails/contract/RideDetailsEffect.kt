@@ -11,7 +11,10 @@ sealed interface RideDetailsEffect {
     data class OpenMaps(val ride: RideDetails) : RideDetailsEffect
     data class OpenChat(val conversationId: String) : RideDetailsEffect
     data class OpenRider(val userId: String) : RideDetailsEffect
-    data object EditComingSoon : RideDetailsEffect
+    data class OpenEdit(val rideId: String) : RideDetailsEffect
+
+    /** A crew chat was linked from the sheet. */
+    data object ChatLinked : RideDetailsEffect
 
     /** Short confirmation after an action ("You're going", "Request sent", …). */
     data class ActionDone(

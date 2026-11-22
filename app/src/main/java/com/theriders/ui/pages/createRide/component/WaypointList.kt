@@ -48,16 +48,27 @@ fun WaypointList(
     onOpenSearch: (WaypointSlot) -> Unit,
     onRemoveStop: (Int) -> Unit,
     modifier: Modifier = Modifier,
+) = WaypointList(draft.start, draft.stops, draft.end, onOpenSearch, onRemoveStop, modifier)
+
+/** Same list for any route (e.g. editing a published ride's route). */
+@Composable
+fun WaypointList(
+    start: Place?,
+    stops: List<Place>,
+    end: Place?,
+    onOpenSearch: (WaypointSlot) -> Unit,
+    onRemoveStop: (Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     CardSurface(modifier) {
         WaypointRow(
             label = stringResource(R.string.create_ride_label_start),
-            place = draft.start,
+            place = start,
             placeholder = stringResource(R.string.create_ride_start_placeholder),
             dot = SpotsGreen,
             onClick = { onOpenSearch(WaypointSlot.Start) },
         )
-        draft.stops.forEachIndexed { index, stop ->
+        stops.forEachIndexed { index, stop ->
             Divider()
             WaypointRow(
                 label = stringResource(R.string.create_ride_label_stop),
@@ -69,7 +80,7 @@ fun WaypointList(
                 removeDescription = stringResource(R.string.create_ride_remove_stop, index + 1),
             )
         }
-        if (draft.stops.size < RideDraft.MAX_STOPS) {
+        if (stops.size < RideDraft.MAX_STOPS) {
             Divider()
             Row(
                 modifier = Modifier
@@ -92,7 +103,7 @@ fun WaypointList(
         Divider()
         WaypointRow(
             label = stringResource(R.string.create_ride_label_finish),
-            place = draft.end,
+            place = end,
             placeholder = stringResource(R.string.create_ride_finish_placeholder),
             dot = CoralRed,
             onClick = { onOpenSearch(WaypointSlot.End) },

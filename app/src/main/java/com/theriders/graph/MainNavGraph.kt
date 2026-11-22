@@ -2,7 +2,9 @@ package com.theriders.graph
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -12,6 +14,7 @@ import com.theriders.ui.pages.chat.addMembers.AddMembersHost
 import com.theriders.ui.pages.chat.info.ChatInfoHost
 import com.theriders.ui.pages.chat.thread.ChatThreadHost
 import com.theriders.ui.pages.createRide.CreateRideHost
+import com.theriders.ui.pages.editRide.EditRideHost
 import com.theriders.domain.notifications.model.NotificationDestination
 import com.theriders.ui.pages.exploreRides.ExploreRidesHost
 import com.theriders.ui.pages.login.LoginFlowHost
@@ -105,8 +108,16 @@ fun MainNavGraph(
                 },
             )
         }
-        composable<Routes.RideDetails> {
+        composable<Routes.RideDetails> { entry ->
+            val rideEdited by entry.savedStateHandle
+                .getStateFlow(RIDE_EDITED_RESULT_KEY, false)
+                .collectAsStateWithLifecycle()
             RideDetailsHost(
+                rideEdited = rideEdited,
+                onRideEditedHandled = { entry.savedStateHandle[RIDE_EDITED_RESULT_KEY] = false },
+                onOpenEdit = { rideId ->
+                    navController.navigate(Routes.EditRide(rideId)) { launchSingleTop = true }
+                },
                 onClose = { navController.popBackStack() },
                 // Login pops back here afterwards; the screen reloads for the logged-in viewer.
                 onOpenLogin = { navController.navigate(Routes.Login) { launchSingleTop = true } },
@@ -120,6 +131,33 @@ fun MainNavGraph(
                         launchSingleTop = true
                     }
                 },
+            )
+        }
+        composable<Routes.EditRide> {
+            EditRideHost(
+                onClose = { changed ->
+                    if (changed) {
+                        navController.previousBackStackEntry?.savedStateHandle?.set(
+                            RIDE_EDITED_RESULT_KEY,
+                            true
+                        )
+                    }
+                    navController.popBackStack()
+                },
+                onSaved = { openChatId ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set(
+                        RIDE_EDITED_RESULT_KEY,
+                        true
+                    )
+                    navController.popBackStack()
+                    // "Save and tell the crew": the chat opens on top of the ride's details.
+                    if (openChatId != null) {
+                        navController.navigate(Routes.ChatThread(openChatId)) {
+                            launchSingleTop = true
+                        }
+                    }
+                },
+                onOpenLogin = { navController.navigate(Routes.Login) { launchSingleTop = true } },
             )
         }
         composable<Routes.ChatThread> {

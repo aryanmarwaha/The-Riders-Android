@@ -116,7 +116,7 @@ fun RouteStepScreen(
 }
 
 @Composable
-private fun RouteStatusRow(status: RouteStatus, summary: String?, onRetry: () -> Unit) {
+internal fun RouteStatusRow(status: RouteStatus, summary: String?, onRetry: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

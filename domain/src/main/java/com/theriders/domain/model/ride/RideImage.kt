@@ -8,4 +8,6 @@ data class RideImage(
     val url: String?,
     val width: Int?,
     val height: Int?,
+    /** Needed to remove or reorder (organizer). */
+    val id: String? = null,
 )

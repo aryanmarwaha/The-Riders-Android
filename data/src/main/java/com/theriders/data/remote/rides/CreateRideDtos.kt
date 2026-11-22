@@ -71,3 +71,26 @@ data class ConversationDto(
     val memberCount: Int = 0,
     val myRole: String? = null,
 )
+
+/**
+ * `PATCH /rides/{id}`: null fields are left out of the JSON (explicitNulls = false) and stay unchanged.
+ * An empty [description] clears it; [maxParticipants] 0 removes the limit.
+ */
+@Serializable
+data class UpdateRideRequestDto(
+    val title: String? = null,
+    val description: String? = null,
+    val vehicleType: String? = null,
+    val difficulty: String? = null,
+    val visibility: String? = null,
+    val joinPolicy: String? = null,
+    /** ISO-8601 instant. */
+    val startsAt: String? = null,
+    val timeZone: String? = null,
+    val estimatedDurationMinutes: Int? = null,
+    val maxParticipants: Int? = null,
+)
+
+/** `PUT /rides/{id}/images/order`. */
+@Serializable
+data class ImageOrderRequestDto(val imageIds: List<String>)

@@ -69,7 +69,7 @@ private fun WaypointDto.toDomain(): RideWaypoint? {
 }
 
 private fun RideImageDto.toDomain() =
-    RideImage(mediaKey = mediaKey, url = url, width = width, height = height)
+    RideImage(mediaKey = mediaKey, url = url, width = width, height = height, id = id)
 
 private inline fun <reified E : Enum<E>> enumOrNullOf(value: String?): E? =
     value?.let { name -> enumValues<E>().firstOrNull { it.name == name } }

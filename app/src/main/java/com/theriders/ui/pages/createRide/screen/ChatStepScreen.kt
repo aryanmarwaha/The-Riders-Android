@@ -130,17 +130,17 @@ fun ChatStepScreen(state: CreateRideState, draft: RideDraft, onIntent: (CreateRi
     }
 }
 
+/** The user's owner/admin group chats as a radio list (also used by ride details' "Add a crew chat" sheet). */
 @Composable
-private fun AdminChatList(
+internal fun AdminChatList(
     chats: AdminChatsState,
     selectedId: String?,
     onPick: (AdminConversation) -> Unit,
     onRetry: () -> Unit,
+    modifier: Modifier = Modifier.padding(start = 34.dp),
 ) {
     Column(
-        modifier = Modifier
-            .padding(start = 34.dp)
-            .selectableGroup(),
+        modifier = modifier.selectableGroup(),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         when (chats) {

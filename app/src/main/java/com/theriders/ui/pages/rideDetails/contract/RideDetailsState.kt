@@ -1,8 +1,11 @@
 package com.theriders.ui.pages.rideDetails.contract
 
 import com.theriders.domain.model.common.RemoteError
+import com.theriders.domain.model.createride.ChatChoice
 import com.theriders.domain.model.ride.Participant
 import com.theriders.domain.model.ride.RideDetails
+import com.theriders.domain.model.ride.RideStatus
+import com.theriders.ui.pages.createRide.contract.AdminChatsState
 import java.time.Instant
 
 /**
@@ -26,8 +29,29 @@ data class RideDetailsState(
     val requests: List<Participant> = emptyList(),
     val respondingTo: Set<String> = emptySet(),
     val confirm: ConfirmKind? = null,
+    /** The organizer's "Add a crew chat" sheet; null = closed. */
+    val chatSheet: ChatSheetState? = null,
 ) {
     val isLoading: Boolean get() = ride == null && loadError == null
+
+    /** The organizer can still give a chat-less ride a crew chat (backend: SCHEDULED or ONGOING). */
+    val canAddChat: Boolean
+        get() = ride != null && ride.isOrganizer && ride.conversationId == null &&
+                (ride.status == RideStatus.SCHEDULED || ride.status == RideStatus.ONGOING)
+}
+
+/**
+ * @param choice [ChatChoice.CreateNew] or [ChatChoice.Attach]; null while "Use one of my chats" is open but no chat
+ * is picked yet.
+ * @param attachOpen "Use one of my chats" is selected (its list is shown).
+ */
+data class ChatSheetState(
+    val choice: ChatChoice? = ChatChoice.CreateNew,
+    val attachOpen: Boolean = false,
+    val chats: AdminChatsState = AdminChatsState.Idle,
+    val isSaving: Boolean = false,
+) {
+    val canConfirm: Boolean get() = choice != null && !isSaving
 }
 
 /** Buttons that call the backend and show a spinner while running. */

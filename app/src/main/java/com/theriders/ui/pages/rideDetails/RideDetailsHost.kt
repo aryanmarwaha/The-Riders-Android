@@ -29,6 +29,10 @@ fun RideDetailsHost(
     onOpenLogin: () -> Unit,
     onOpenChat: (conversationId: String) -> Unit,
     onOpenRider: (userId: String) -> Unit = {},
+    onOpenEdit: (rideId: String) -> Unit = {},
+    /** True once after the edit screen saved; the host reloads the ride and calls [onRideEditedHandled]. */
+    rideEdited: Boolean = false,
+    onRideEditedHandled: () -> Unit = {},
 ) {
     val viewModel: RideDetailsViewModel = hiltViewModel<RideDetailsViewModel.Impl>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -38,6 +42,14 @@ fun RideDetailsHost(
     val currentOnOpenLogin by rememberUpdatedState(onOpenLogin)
     val currentOnOpenChat by rememberUpdatedState(onOpenChat)
     val currentOnOpenRider by rememberUpdatedState(onOpenRider)
+    val currentOnOpenEdit by rememberUpdatedState(onOpenEdit)
+
+    LaunchedEffect(rideEdited) {
+        if (rideEdited) {
+            viewModel.handleIntent(RideDetailsIntent.RideEdited)
+            onRideEditedHandled()
+        }
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
@@ -71,8 +83,10 @@ fun RideDetailsHost(
                 is RideDetailsEffect.OpenChat -> currentOnOpenChat(effect.conversationId)
                 is RideDetailsEffect.OpenRider -> currentOnOpenRider(effect.userId)
 
-                RideDetailsEffect.EditComingSoon ->
-                    Toast.makeText(context, R.string.ride_details_coming_soon, Toast.LENGTH_SHORT)
+                is RideDetailsEffect.OpenEdit -> currentOnOpenEdit(effect.rideId)
+
+                RideDetailsEffect.ChatLinked ->
+                    Toast.makeText(context, R.string.ride_details_chat_linked, Toast.LENGTH_SHORT)
                         .show()
 
                 is RideDetailsEffect.ActionDone -> Toast.makeText(

@@ -1,5 +1,6 @@
 package com.theriders.ui.pages.rideDetails.component
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -134,7 +135,10 @@ fun ManageRideCard(
                     enabled = canStart,
                     isLoading = pendingAction == RideAction.START,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
                     ManageOutlineButton(
                         stringResource(R.string.ride_details_edit),
                         IceWhite,
@@ -178,13 +182,20 @@ private fun ManageOutlineButton(
         shape = RoundedCornerShape(14.dp),
         border = BorderStroke(1.dp, Color(0xFF2F5361)),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = color),
+        // The default 24dp side padding squeezed "Cancel ride" in a half-width button.
+        contentPadding = PaddingValues(horizontal = 12.dp),
     ) {
         if (isLoading) CircularProgressIndicator(
             color = color,
             strokeWidth = 2.dp,
             modifier = Modifier.size(16.dp)
         )
-        else Text(text, style = CreateRideText.bodyStrong.copy(fontSize = 16.sp, color = color))
+        else Text(
+            text,
+            style = CreateRideText.bodyStrong.copy(fontSize = 15.sp, color = color),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

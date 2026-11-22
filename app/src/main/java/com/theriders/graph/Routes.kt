@@ -19,6 +19,10 @@ sealed interface Routes {
     @Serializable
     data class RideDetails(val rideId: String) : Routes
 
+    /** Organizer: edit a scheduled ride's details, schedule and joining settings. */
+    @Serializable
+    data class EditRide(val rideId: String) : Routes
+
     /** One chat conversation (inbox row, ride details "Open", notification tap). */
     @Serializable
     data class ChatThread(val conversationId: String) : Routes
@@ -77,3 +81,6 @@ sealed interface Routes {
 /** Set on the BottomNav entry's SavedStateHandle after a ride was published, so the Rides tab reloads its feed. */
 const val RIDE_CREATED_RESULT_KEY = "rideCreated"
 
+
+/** Set on the RideDetails entry's SavedStateHandle after the edit screen saved, so the details reload. */
+const val RIDE_EDITED_RESULT_KEY = "rideEdited"

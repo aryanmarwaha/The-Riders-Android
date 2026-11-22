@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="edit_ride_title">Edit ride</string>
+    <string name="edit_ride_close">Close without saving</string>
+    <string name="edit_ride_duration_unset">Not set</string>
+    <string name="edit_ride_going_note">%1$d riders are going, so the limit can\'t go below that.</string>
+    <string name="edit_ride_save">Save changes</string>
+    <string name="edit_ride_saving">Saving…</string>
+    <string name="edit_ride_cancel">Cancel</string>
+    <string name="edit_ride_saved">Ride updated</string>
+    <string name="edit_ride_discard_title">Discard your changes?</string>
+    <string name="edit_ride_discard_body">The ride stays as it was.</string>
+    <string name="edit_ride_discard_yes">Discard</string>
+    <string name="edit_ride_discard_no">Keep editing</string>
+    <string name="edit_ride_not_editable">This ride can only be edited by its organizer before it starts.</string>
+    <string name="edit_ride_error_state">This ride has started or changed, so it can\'t be edited now.</string>
+    <string name="edit_ride_issue_below_riders">The group size can\'t be below the riders already going.</string>
+
+    <!-- Route -->
+    <string name="edit_ride_route_label">Route</string>
+    <string name="edit_ride_route_edited">EDITED</string>
+    <string name="edit_ride_route_undo">Undo</string>
+    <string name="edit_ride_route_edit">Edit route</string>
+    <string name="edit_ride_route_none">This ride has no route yet.</string>
+    <string name="edit_ride_route_from_to">%1$s → %2$s</string>
+    <string name="edit_ride_route_map">Map of the route from %1$s to %2$s</string>
+    <plurals name="edit_ride_route_stops">
+        <item quantity="one">%d stop</item>
+        <item quantity="other">%d stops</item>
+    </plurals>
+    <string name="edit_ride_route_vehicle_hint_bicycle">Routes differ for bicycles. Re-check the route?</string>
+    <string name="edit_ride_route_vehicle_hint_motorcycle">Routes differ for motorcycles. Re-check the route?</string>
+    <string name="edit_ride_route_recheck">Re-check</string>
+    <string name="edit_ride_route_saved_only">The new route is saved, but other changes weren\'t: %1$s</string>
+    <string name="edit_route_title">Edit route</string>
+    <string name="edit_route_close">Close the route editor</string>
+    <string name="edit_route_done">Use this route</string>
+    <string name="edit_route_discard_title">Discard route changes?</string>
+    <string name="edit_route_discard_body">The route stays as it was.</string>
+
+    <!-- Photos -->
+    <string name="edit_ride_photos_note">Photo changes are saved right away. Tap a photo to make it the cover.</string>
+    <string name="edit_ride_photos_uploading">%1$d of %2$d</string>
+    <string name="edit_ride_photo_remove_title">Remove this photo?</string>
+    <string name="edit_ride_photo_remove_body">It\'s removed from the ride right away.</string>
+    <string name="edit_ride_photo_remove_yes">Remove</string>
+    <plurals name="edit_ride_photos_failed">
+        <item quantity="one">%d photo couldn\'t be added.</item>
+        <item quantity="other">%d photos couldn\'t be added.</item>
+    </plurals>
+
+    <!-- Riders-affected warning -->
+    <plurals name="edit_ride_warning_title">
+        <item quantity="one">%d rider is going</item>
+        <item quantity="other">%d riders are going</item>
+    </plurals>
+    <string name="edit_ride_warning_body">They\'ll see %1$s when they open the ride, but they won\'t get a notification.</string>
+    <string name="edit_ride_warning_chat">Post a quick update in the crew chat so nobody misses it.</string>
+    <string name="edit_ride_warning_time">the new meet-up time</string>
+    <string name="edit_ride_warning_place">the new meet-up point</string>
+    <string name="edit_ride_warning_both">the new meet-up time and point</string>
+    <string name="edit_ride_warning_save_tell">Save and tell the crew</string>
+    <string name="edit_ride_warning_save">Save anyway</string>
+</resources>

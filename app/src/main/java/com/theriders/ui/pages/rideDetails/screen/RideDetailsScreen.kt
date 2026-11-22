@@ -32,7 +32,9 @@ import com.theriders.ui.pages.createRide.component.CreateRideText
 import com.theriders.ui.pages.createRide.component.PrimaryButton
 import com.theriders.ui.pages.createRide.component.StepHeader
 import com.theriders.ui.pages.rideDetails.component.AboutSection
+import com.theriders.ui.pages.rideDetails.component.AddChatCard
 import com.theriders.ui.pages.rideDetails.component.ChatCard
+import com.theriders.ui.pages.rideDetails.component.ChatLinkSheet
 import com.theriders.ui.pages.rideDetails.component.ConfirmSheet
 import com.theriders.ui.pages.rideDetails.component.JoinRequestsSection
 import com.theriders.ui.pages.rideDetails.component.ManageRideCard
@@ -164,6 +166,8 @@ private fun RideDetailsContent(
                                 title = ride.title,
                                 isOrganizer = ride.isOrganizer,
                                 onOpen = { onIntent(RideDetailsIntent.OpenChatClicked) })
+                        } else if (state.canAddChat) {
+                            AddChatCard(onAdd = { onIntent(RideDetailsIntent.AddChatClicked) })
                         }
                     }
                 }
@@ -179,6 +183,18 @@ private fun RideDetailsContent(
                     modifier = Modifier.navigationBarsPadding(),
                 )
             }
+        }
+
+        state.chatSheet?.let { sheet ->
+            ChatLinkSheet(
+                sheet = sheet,
+                onCreate = { onIntent(RideDetailsIntent.CreateChatOptionClicked) },
+                onAttach = { onIntent(RideDetailsIntent.AttachChatOptionClicked) },
+                onPick = { onIntent(RideDetailsIntent.AdminChatPicked(it)) },
+                onRetry = { onIntent(RideDetailsIntent.RetryAdminChatsClicked) },
+                onConfirm = { onIntent(RideDetailsIntent.ChatLinkConfirmed) },
+                onDismiss = { onIntent(RideDetailsIntent.ChatSheetDismissed) },
+            )
         }
 
         state.confirm?.let { kind ->

@@ -1,12 +1,15 @@
 package com.theriders.ui.pages.rideDetails.reducer
 
 import com.theriders.domain.model.common.RemoteError
+import com.theriders.domain.model.createride.ChatChoice
 import com.theriders.domain.model.createride.JoinPolicy
 import com.theriders.domain.model.ride.ParticipationStatus
 import com.theriders.domain.model.ride.RideDetails
 import com.theriders.domain.model.ride.RideStatus
 import com.theriders.ui.mvi.Reducer
 import com.theriders.ui.mvi.Reduction
+import com.theriders.ui.pages.createRide.contract.AdminChatsState
+import com.theriders.ui.pages.rideDetails.contract.ChatSheetState
 import com.theriders.ui.pages.rideDetails.contract.ConfirmKind
 import com.theriders.ui.pages.rideDetails.contract.RideAction
 import com.theriders.ui.pages.rideDetails.contract.RideDetailsAction
@@ -64,6 +67,7 @@ class RideDetailsReducer @Inject constructor() :
 
             RideDetailsIntent.BackClicked ->
                 if (state.confirm != null) RideDetailsReduction(state.copy(confirm = null))
+                else if (state.chatSheet != null) RideDetailsReduction(state.copy(chatSheet = null))
                 else RideDetailsReduction(state, effects = listOf(RideDetailsEffect.Close))
 
             RideDetailsIntent.RidersExpandToggled -> RideDetailsReduction(state.copy(ridersExpanded = !state.ridersExpanded))
@@ -98,8 +102,80 @@ class RideDetailsReducer @Inject constructor() :
 
             RideDetailsIntent.EditClicked -> RideDetailsReduction(
                 state,
-                effects = listOf(RideDetailsEffect.EditComingSoon)
+                effects = listOfNotNull(
+                    ride?.takeIf { it.isOrganizer && it.status == RideStatus.SCHEDULED }
+                        ?.let { RideDetailsEffect.OpenEdit(it.id) }
+                ),
             )
+
+            // Saved on the edit screen: reload quietly (the pull-to-refresh spinner shows meanwhile).
+            RideDetailsIntent.RideEdited ->
+                if (ride == null) RideDetailsReduction(state)
+                else RideDetailsReduction(
+                    state.copy(isRefreshing = true),
+                    commands = listOf(RideDetailsCommand.LoadRide(state.rideId))
+                )
+
+            RideDetailsIntent.AddChatClicked ->
+                if (!state.canAddChat || state.chatSheet != null) RideDetailsReduction(state)
+                else RideDetailsReduction(state.copy(chatSheet = ChatSheetState()))
+
+            RideDetailsIntent.CreateChatOptionClicked -> updateSheet(state) {
+                if (it.isSaving) it else it.copy(choice = ChatChoice.CreateNew, attachOpen = false)
+            }
+
+            RideDetailsIntent.AttachChatOptionClicked -> {
+                val sheet = state.chatSheet
+                if (sheet == null || sheet.isSaving || sheet.attachOpen) RideDetailsReduction(state)
+                else {
+                    val load = sheet.chats !is AdminChatsState.Loaded
+                    RideDetailsReduction(
+                        state.copy(
+                            chatSheet = sheet.copy(
+                                choice = null,
+                                attachOpen = true,
+                                chats = if (load) AdminChatsState.Loading else sheet.chats,
+                            )
+                        ),
+                        commands = if (load) listOf(RideDetailsCommand.LoadAdminChats) else emptyList(),
+                    )
+                }
+            }
+
+            is RideDetailsIntent.AdminChatPicked -> updateSheet(state) {
+                if (it.isSaving) it else it.copy(
+                    choice = ChatChoice.Attach(
+                        intent.chat.id,
+                        intent.chat.title
+                    )
+                )
+            }
+
+            RideDetailsIntent.RetryAdminChatsClicked -> {
+                val sheet = state.chatSheet
+                if (sheet == null || sheet.chats is AdminChatsState.Loading) RideDetailsReduction(
+                    state
+                )
+                else RideDetailsReduction(
+                    state.copy(chatSheet = sheet.copy(chats = AdminChatsState.Loading)),
+                    commands = listOf(RideDetailsCommand.LoadAdminChats),
+                )
+            }
+
+            RideDetailsIntent.ChatLinkConfirmed -> {
+                val sheet = state.chatSheet
+                val choice = sheet?.choice
+                if (sheet == null || choice == null || sheet.isSaving || ride == null) RideDetailsReduction(
+                    state
+                )
+                else RideDetailsReduction(
+                    state.copy(chatSheet = sheet.copy(isSaving = true)),
+                    commands = listOf(RideDetailsCommand.SetChat(ride.id, choice)),
+                )
+            }
+
+            // Closing while saving is allowed; the result still lands (and toasts).
+            RideDetailsIntent.ChatSheetDismissed -> RideDetailsReduction(state.copy(chatSheet = null))
 
             RideDetailsIntent.BookmarkClicked -> when {
                 ride == null || state.isBookmarkPending -> RideDetailsReduction(state)
@@ -235,7 +311,38 @@ class RideDetailsReducer @Inject constructor() :
                 state.copy(respondingTo = state.respondingTo - result.userId),
                 effects = listOf(errorEffect(result.error)),
             )
+
+            is RideDetailsResult.AdminChatsLoaded -> updateSheet(state) {
+                it.copy(chats = AdminChatsState.Loaded(result.chats))
+            }
+
+            is RideDetailsResult.AdminChatsFailed -> updateSheet(state) {
+                it.copy(chats = AdminChatsState.Failed(result.error))
+            }
+
+            is RideDetailsResult.ChatLinked -> {
+                val updated = state.copy(ride = result.ride, chatSheet = null)
+                RideDetailsReduction(
+                    updated,
+                    commands = listsFor(updated),
+                    effects = listOf(RideDetailsEffect.ChatLinked),
+                )
+            }
+
+            is RideDetailsResult.ChatLinkFailed -> RideDetailsReduction(
+                state.copy(chatSheet = state.chatSheet?.copy(isSaving = false)),
+                effects = listOf(errorEffect(result.error)),
+            )
         }
+    }
+
+    /** Changes the open chat sheet; ignored when it's closed. */
+    private inline fun updateSheet(
+        state: RideDetailsState,
+        change: (ChatSheetState) -> ChatSheetState,
+    ): RideDetailsReduction {
+        val sheet = state.chatSheet ?: return RideDetailsReduction(state)
+        return RideDetailsReduction(state.copy(chatSheet = change(sheet)))
     }
 
     private fun run(state: RideDetailsState, action: RideAction): RideDetailsReduction {

@@ -66,7 +66,13 @@
     <string name="ride_details_chat_member">Crew chat · you\'re in</string>
     <string name="ride_details_chat_owner">Crew chat · you organize this ride</string>
     <string name="ride_details_open">Open</string>
-    <string name="ride_details_coming_soon">Coming soon</string>
+    <string name="ride_details_no_chat_title">No crew chat yet</string>
+    <string name="ride_details_no_chat_body">Give riders a place to plan. Everyone going is added.</string>
+    <string name="ride_details_add_chat">Add a crew chat</string>
+    <string name="ride_details_add_chat_title">Add a crew chat</string>
+    <string name="ride_details_add_chat_body">Riders already going are added now, and new riders join it automatically.</string>
+    <string name="ride_details_add_chat_confirm">Add chat</string>
+    <string name="ride_details_chat_linked">Crew chat added</string>
 
     <!-- Rider bottom bar -->
     <string name="ride_details_join">Join ride</string>

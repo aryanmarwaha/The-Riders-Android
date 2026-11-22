@@ -1,12 +1,11 @@
 package com.theriders.data.repository.rides
 
+import com.theriders.data.mapper.rides.routeRequest
 import com.theriders.data.remote.rides.RidesApi
 import com.theriders.data.remote.rides.AddRideImageRequestDto
 import com.theriders.data.remote.rides.ConversationLinkDto
 import com.theriders.data.remote.rides.CreateRideRequestDto
-import com.theriders.data.remote.rides.RouteRequestDto
 import com.theriders.data.remote.rides.UploadUrlRequestDto
-import com.theriders.data.remote.rides.WaypointRequestDto
 import com.theriders.data.mapper.common.MapToSafeApiCall
 import com.theriders.data.remote.imageUploader.PresignedUploader
 import com.theriders.data.remote.imageUploader.UploadRejectedException
@@ -96,14 +95,7 @@ class RideCreationRepositoryImpl @Inject constructor(
             timeZone = timeZone,
             estimatedDurationMinutes = effectiveDurationMinutes,
             maxParticipants = maxParticipants,
-            route = RouteRequestDto(
-                encodedPolyline = route.encodedPolyline,
-                distanceMeters = route.distanceMeters,
-                durationSeconds = route.durationSeconds,
-                waypoints = listOf(start.toWaypoint("START")) + stops.map { it.toWaypoint("STOP") } + end.toWaypoint(
-                    "END"
-                ),
-            ),
+            route = routeRequest(start, stops, end, route),
             conversation = when (val chat = chat) {
                 ChatChoice.CreateNew -> ConversationLinkDto("CREATE")
                 is ChatChoice.Attach -> ConversationLinkDto("ATTACH", chat.conversationId)
@@ -111,14 +103,6 @@ class RideCreationRepositoryImpl @Inject constructor(
             },
         )
     }
-
-    private fun Place.toWaypoint(kind: String) = WaypointRequestDto(
-        kind = kind,
-        lat = location.lat,
-        lng = location.lng,
-        name = name.trim().take(200).ifBlank { null },
-        placeId = placeId?.take(300),
-    )
 
     companion object {
         const val JPEG = "image/jpeg"

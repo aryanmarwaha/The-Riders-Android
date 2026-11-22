@@ -4,6 +4,7 @@ import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -100,6 +101,38 @@ interface RidesApi {
 
     @POST("api/v1/rides/{rideId}/complete")
     suspend fun complete(@Path("rideId") rideId: String): RideDto
+
+    /** Organizer, SCHEDULED: changes only the fields present in [body]. */
+    @PATCH("api/v1/rides/{rideId}")
+    suspend fun update(@Path("rideId") rideId: String, @Body body: UpdateRideRequestDto): RideDto
+
+    /** Organizer: link a new (CREATE) or existing (ATTACH) group chat, replacing any current link. */
+    @PUT("api/v1/rides/{rideId}/conversation")
+    suspend fun linkConversation(
+        @Path("rideId") rideId: String,
+        @Body body: ConversationLinkDto,
+    ): RideDto
+
+    /** Organizer: unlink the chat (the chat itself stays). */
+    @DELETE("api/v1/rides/{rideId}/conversation")
+    suspend fun unlinkConversation(@Path("rideId") rideId: String): RideDto
+
+    /** Organizer, SCHEDULED: replaces the route and every waypoint. */
+    @PUT("api/v1/rides/{rideId}/route")
+    suspend fun replaceRoute(@Path("rideId") rideId: String, @Body body: RouteRequestDto): RideDto
+
+    @DELETE("api/v1/rides/{rideId}/images/{imageId}")
+    suspend fun removeImage(
+        @Path("rideId") rideId: String,
+        @Path("imageId") imageId: String
+    ): RideDto
+
+    /** Every image id once; the first is the cover. */
+    @PUT("api/v1/rides/{rideId}/images/order")
+    suspend fun reorderImages(
+        @Path("rideId") rideId: String,
+        @Body body: ImageOrderRequestDto
+    ): RideDto
 
     /** Cancels the ride (organizer). */
     @DELETE("api/v1/rides/{rideId}")

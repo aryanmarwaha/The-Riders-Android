@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.theriders.domain.common.DomainResult
 import com.theriders.domain.model.session.SessionState
+import com.theriders.domain.usecase.createride.GetAdminConversationsUseCase
 import com.theriders.domain.usecase.ride.SetRideBookmarkUseCase
 import com.theriders.domain.usecase.ridedetails.ChangeParticipationUseCase
 import com.theriders.domain.usecase.ridedetails.ChangeRideLifecycleUseCase
@@ -15,6 +16,7 @@ import com.theriders.domain.usecase.ridedetails.GetRideRidersUseCase
 import com.theriders.domain.usecase.ridedetails.ParticipationAction
 import com.theriders.domain.usecase.ridedetails.RespondToJoinRequestUseCase
 import com.theriders.domain.usecase.ridedetails.RideLifecycleAction
+import com.theriders.domain.usecase.ridedetails.SetRideChatUseCase
 import com.theriders.domain.usecase.session.ObserveSessionStateUseCase
 import com.theriders.graph.Routes
 import com.theriders.ui.pages.rideDetails.contract.RideAction
@@ -57,6 +59,8 @@ interface RideDetailsViewModel {
         private val respondToJoinRequest: RespondToJoinRequestUseCase,
         private val setRideBookmark: SetRideBookmarkUseCase,
         private val observeSessionState: ObserveSessionStateUseCase,
+        private val getAdminConversations: GetAdminConversationsUseCase,
+        private val setRideChat: SetRideChatUseCase,
     ) : ViewModel(), RideDetailsViewModel {
 
         private val state = MutableStateFlow(RideDetailsState(now = Instant.now()))
@@ -180,6 +184,20 @@ interface RideDetailsViewModel {
                             command.userId,
                             result.error
                         )
+                    }
+                }
+
+                is RideDetailsCommand.LoadAdminChats -> launchAndDispatch {
+                    when (val result = getAdminConversations()) {
+                        is DomainResult.Success -> RideDetailsResult.AdminChatsLoaded(result.data.items)
+                        is DomainResult.Failure -> RideDetailsResult.AdminChatsFailed(result.error)
+                    }
+                }
+
+                is RideDetailsCommand.SetChat -> launchAndDispatch {
+                    when (val result = setRideChat(command.rideId, command.choice)) {
+                        is DomainResult.Success -> RideDetailsResult.ChatLinked(result.data)
+                        is DomainResult.Failure -> RideDetailsResult.ChatLinkFailed(result.error)
                     }
                 }
             }
