@@ -102,7 +102,7 @@ fun ProfileMeScreen(
                         .weight(1f)
                         .semantics { heading() },
                 )
-                if (state.viewer == ViewerKind.MEMBER) {
+                if (state.viewer != ViewerKind.LOADING) {
                     ProfileIconButton(
                         R.drawable.ic_settings,
                         stringResource(R.string.profile_settings),
@@ -130,20 +130,30 @@ fun ProfileMeScreen(
 
 @Composable
 private fun GuestContent(onIntent: (ProfileMeIntent) -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(ProfileCardShape)
-            .background(KuroiBlack)
-            .border(1.dp, GraphiteSlate, ProfileCardShape)
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(stringResource(R.string.profile_guest_title), style = ProfileText.section)
-        Text(stringResource(R.string.profile_guest_body), style = ProfileText.bio)
-        ProfilePrimaryButton(
-            stringResource(R.string.profile_guest_login),
-            onClick = { onIntent(ProfileMeIntent.LoginClicked) })
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(ProfileCardShape)
+                .background(KuroiBlack)
+                .border(1.dp, GraphiteSlate, ProfileCardShape)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(stringResource(R.string.profile_guest_title), style = ProfileText.section)
+            Text(stringResource(R.string.profile_guest_body), style = ProfileText.bio)
+            ProfilePrimaryButton(
+                stringResource(R.string.profile_guest_login),
+                onClick = { onIntent(ProfileMeIntent.LoginClicked) })
+        }
+        // App settings work without an account; the account part of Settings is hidden for guests.
+        ProfileCard {
+            NavRow(
+                stringResource(R.string.profile_settings),
+                onClick = { onIntent(ProfileMeIntent.SettingsClicked) },
+                icon = R.drawable.ic_settings,
+            )
+        }
     }
 }
 

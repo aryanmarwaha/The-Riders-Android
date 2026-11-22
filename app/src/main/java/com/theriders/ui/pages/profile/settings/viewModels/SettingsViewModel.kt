@@ -3,6 +3,14 @@ package com.theriders.ui.pages.profile.settings.viewModels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.theriders.domain.common.DomainResult
+import com.theriders.domain.model.session.SessionState
+import com.theriders.domain.usecase.session.ObserveSessionStateUseCase
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import com.theriders.domain.devoptions.model.DevUnlockResult
+import com.theriders.domain.devoptions.usecase.GetDeveloperOptionsLockoutUseCase
+import com.theriders.domain.devoptions.usecase.ObserveDeveloperOptionsUseCase
+import com.theriders.domain.devoptions.usecase.UnlockDeveloperOptionsUseCase
 import com.theriders.domain.profile.usecase.DeleteAccountUseCase
 import com.theriders.domain.profile.usecase.GetPasswordStatusUseCase
 import com.theriders.domain.profile.usecase.ObserveMyProfileUseCase
@@ -38,6 +46,10 @@ interface SettingsViewModel {
         private val setPassword: SetPasswordUseCase,
         private val logout: LogoutUseCase,
         private val deleteAccount: DeleteAccountUseCase,
+        private val observeDeveloperOptions: ObserveDeveloperOptionsUseCase,
+        private val unlockDeveloperOptions: UnlockDeveloperOptionsUseCase,
+        private val getDeveloperOptionsLockout: GetDeveloperOptionsLockoutUseCase,
+        private val observeSessionState: ObserveSessionStateUseCase,
     ) : ViewModel(), SettingsViewModel {
 
         private val state = MutableStateFlow(SettingsState())
@@ -48,6 +60,26 @@ interface SettingsViewModel {
 
         init {
             viewModelScope.launch {
+                observeDeveloperOptions().collect {
+                    dispatch(
+                        SettingsResult.DevOptionsChanged(
+                            it,
+                            observeDeveloperOptions.isAlwaysOn
+                        )
+                    )
+                }
+            }
+            // A lockout from an earlier visit is shown as soon as the password row opens.
+            viewModelScope.launch {
+                getDeveloperOptionsLockout()?.let {
+                    dispatch(
+                        SettingsResult.DevUnlockFinished(
+                            DevUnlockResult.LockedOut(it)
+                        )
+                    )
+                }
+            }
+            viewModelScope.launch {
                 observeMyProfile().collect {
                     dispatch(
                         SettingsResult.ProfileChanged(
@@ -56,6 +88,19 @@ interface SettingsViewModel {
                     )
                 }
             }
+            // Guests see the app part only; the password status needs an account.
+            viewModelScope.launch {
+                observeSessionState()
+                    .map { it !is SessionState.LoggedIn }
+                    .distinctUntilChanged()
+                    .collect { guest ->
+                        dispatch(SettingsResult.SessionChanged(guest))
+                        if (!guest) loadPasswordStatus()
+                    }
+            }
+        }
+
+        private fun loadPasswordStatus() {
             viewModelScope.launch {
                 (getPasswordStatus() as? DomainResult.Success)?.let {
                     dispatch(
@@ -88,6 +133,10 @@ interface SettingsViewModel {
                 SettingsCommand.Logout -> viewModelScope.launch {
                     logout()
                     dispatch(SettingsResult.LoggedOut)
+                }
+
+                is SettingsCommand.UnlockDevOptions -> viewModelScope.launch {
+                    dispatch(SettingsResult.DevUnlockFinished(unlockDeveloperOptions(command.password)))
                 }
 
                 SettingsCommand.DeleteAccount -> viewModelScope.launch {

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Developer options: unlocking from Settings -->
+    <string name="devopt_title">Developer options</string>
+    <plurals name="devopt_taps_left">
+        <item quantity="one">%d more tap</item>
+        <item quantity="other">%d more taps</item>
+    </plurals>
+    <string name="devopt_password_label">Developer password</string>
+    <string name="devopt_password_hint">Ask the team for the password.</string>
+    <plurals name="devopt_wrong">
+        <item quantity="one">Wrong password. %d try left before a 5-minute wait.</item>
+        <item quantity="other">Wrong password. %d tries left before a 5-minute wait.</item>
+    </plurals>
+    <string name="devopt_locked_out">Too many tries. Try again after %1$s.</string>
+    <string name="devopt_unavailable">Developer options aren\'t available in this build.</string>
+    <string name="devopt_unlock">Unlock</string>
+    <string name="devopt_unlocked">Developer options unlocked</string>
+    <string name="devopt_already_on">Developer options are already on</string>
+    <string name="devopt_always_on_debug">Developer options are always on in debug builds</string>
+
+    <!-- Developer options screen -->
+    <string name="devopt_warning">Tokens below let anyone act as you. Don\'t share them or post screenshots. Screenshots of this screen are blocked.</string>
+    <string name="devopt_section_auth">Auth token</string>
+    <string name="devopt_section_push">Push (FCM) token</string>
+    <string name="devopt_section_build">Build</string>
+    <string name="devopt_valid">VALID</string>
+    <string name="devopt_expired">EXPIRED</string>
+    <string name="devopt_expires_in">Expires in %1$s</string>
+    <string name="devopt_expired_ago">Expired %1$s ago · the app gets a new one at the next login</string>
+    <string name="devopt_no_expiry">No expiry in the token</string>
+    <string name="devopt_not_logged_in">Not logged in. Log in to see your token.</string>
+    <string name="devopt_unreadable">Couldn\'t read this token.</string>
+    <string name="devopt_subject">Subject</string>
+    <string name="devopt_issued">Issued</string>
+    <string name="devopt_expires">Expires</string>
+    <string name="devopt_issuer">Issuer</string>
+    <string name="devopt_algorithm">Algorithm</string>
+    <string name="devopt_json">Header and payload (JSON)</string>
+    <string name="devopt_raw_token">Raw token</string>
+    <string name="devopt_show">Show</string>
+    <string name="devopt_hide">Hide</string>
+    <string name="devopt_copy">Copy</string>
+    <string name="devopt_auth_copied">Auth token copied · clears from the clipboard in 60 s</string>
+    <string name="devopt_push_copied">FCM token copied</string>
+    <string name="devopt_push_allowed">Notifications allowed on this phone</string>
+    <string name="devopt_push_blocked">Notifications are turned off on this phone</string>
+    <string name="devopt_push_missing">No FCM token yet (Play services missing or offline).</string>
+    <string name="devopt_reregister">Re-register this phone</string>
+    <string name="devopt_reregistered">Sent the token to the server again</string>
+    <string name="devopt_version">Version</string>
+    <string name="devopt_build_type">Build type</string>
+    <string name="devopt_api">API server</string>
+    <string name="devopt_device">Device</string>
+    <string name="devopt_android">Android</string>
+    <string name="devopt_turn_off">Turn off developer options</string>
+    <string name="devopt_always_on_note">Always on in debug builds.</string>
+    <string name="devopt_turned_off">Developer options turned off</string>
+    <string name="devopt_refresh">Refresh</string>
+    <string name="devopt_min">%1$d min</string>
+    <string name="devopt_hours">%1$d h %2$d min</string>
+    <string name="devopt_days">%1$d d %2$d h</string>
+</resources>

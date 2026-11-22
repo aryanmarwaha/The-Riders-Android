@@ -28,7 +28,11 @@ class ProfileMeReducer @Inject constructor() :
             )
 
             ProfileMeIntent.EditClicked -> memberOnly(state, ProfileMeEffect.OpenEdit)
-            ProfileMeIntent.SettingsClicked -> memberOnly(state, ProfileMeEffect.OpenSettings)
+            // Guests get Settings too (app settings and developer options; account rows are hidden there).
+            ProfileMeIntent.SettingsClicked -> MeReduction(
+                state,
+                effects = listOf(ProfileMeEffect.OpenSettings)
+            )
             ProfileMeIntent.GarageClicked -> memberOnly(state, ProfileMeEffect.OpenGarage)
             is ProfileMeIntent.MyRidesClicked -> memberOnly(
                 state,

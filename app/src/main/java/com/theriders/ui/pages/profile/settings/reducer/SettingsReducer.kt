@@ -1,5 +1,7 @@
 package com.theriders.ui.pages.profile.settings.reducer
 
+import com.theriders.R
+import com.theriders.domain.devoptions.model.DevUnlockResult
 import com.theriders.ui.mvi.Reducer
 import com.theriders.ui.mvi.Reduction
 import com.theriders.ui.pages.profile.settings.contract.SettingsAction
@@ -125,7 +127,117 @@ class SettingsReducer @Inject constructor() :
                     state.copy(isDeleting = false),
                     effects = listOf(SettingsEffect.ShowError(action.error))
                 )
+
+            // ---------------------------------------------------------------- developer options
+            is SettingsIntent.VersionTapped -> versionTapped(state, action.atMillis)
+
+            is SettingsIntent.DevPasswordChanged ->
+                SettingsReduction(
+                    state.copy(
+                        devPassword = action.value.take(MAX_PASSWORD),
+                        devError = keepLockout(state.devError)
+                    )
+                )
+
+            SettingsIntent.DevUnlockSubmitted ->
+                if (state.devUnlocking || state.devPassword.isEmpty() || state.devError is DevUnlockResult.Unavailable) {
+                    SettingsReduction(state)
+                } else SettingsReduction(
+                    state.copy(devUnlocking = true),
+                    commands = listOf(SettingsCommand.UnlockDevOptions(state.devPassword)),
+                )
+
+            SettingsIntent.DevUnlockClosed ->
+                SettingsReduction(
+                    state.copy(
+                        devUnlockOpen = false,
+                        devPassword = "",
+                        devError = keepLockout(state.devError)
+                    )
+                )
+
+            SettingsIntent.DeveloperOptionsClicked ->
+                if (!state.devOptionsAvailable) SettingsReduction(state)
+                else SettingsReduction(state, effects = listOf(SettingsEffect.OpenDeveloperOptions))
+
+            is SettingsResult.SessionChanged -> SettingsReduction(
+                state.copy(
+                    isGuest = action.isGuest,
+                    sessionKnown = true,
+                    showPasswordForm = state.showPasswordForm && !action.isGuest,
+                )
+            )
+
+            is SettingsResult.DevOptionsChanged -> SettingsReduction(
+                state.copy(
+                    devOptionsAvailable = action.available,
+                    devOptionsKnown = true,
+                    devAlwaysOn = action.alwaysOn,
+                    devUnlockOpen = state.devUnlockOpen && !action.available,
+                )
+            )
+
+            is SettingsResult.DevUnlockFinished -> when (val result = action.result) {
+                DevUnlockResult.Unlocked, DevUnlockResult.AlreadyOn -> SettingsReduction(
+                    state.copy(
+                        devUnlocking = false,
+                        devUnlockOpen = false,
+                        devPassword = "",
+                        devError = null
+                    ),
+                    effects = listOf(SettingsEffect.ShowMessage(R.string.devopt_unlocked)),
+                )
+
+                // The typed password is cleared after every failed try.
+                else -> SettingsReduction(
+                    state.copy(
+                        devUnlocking = false,
+                        devPassword = "",
+                        devError = result
+                    )
+                )
+            }
         }
+
+    /**
+     * Release builds: 5 taps close together open the password row (a hint counts down from the 2nd tap).
+     * Debug builds and already-unlocked phones just get a short message on the 5th tap.
+     */
+    private fun versionTapped(state: SettingsState, atMillis: Long): SettingsReduction {
+        if (state.devUnlockOpen) return SettingsReduction(state)
+        val inStreak =
+            state.versionTaps > 0 && atMillis - state.lastVersionTapAt <= SettingsState.DEV_TAP_WINDOW_MS
+        val taps = if (inStreak) state.versionTaps + 1 else 1
+        if (taps < SettingsState.DEV_TAPS) {
+            val hint =
+                (SettingsState.DEV_TAPS - taps).takeIf { taps >= 2 && !state.devOptionsAvailable }
+            return SettingsReduction(
+                state.copy(
+                    versionTaps = taps,
+                    lastVersionTapAt = atMillis,
+                    tapsLeftHint = hint
+                )
+            )
+        }
+        val reset = state.copy(versionTaps = 0, lastVersionTapAt = 0L, tapsLeftHint = null)
+        return when {
+            state.devAlwaysOn -> SettingsReduction(
+                reset,
+                effects = listOf(SettingsEffect.ShowMessage(R.string.devopt_always_on_debug))
+            )
+
+            state.devOptionsAvailable -> SettingsReduction(
+                reset,
+                effects = listOf(SettingsEffect.ShowMessage(R.string.devopt_already_on))
+            )
+
+            else -> SettingsReduction(reset.copy(devUnlockOpen = true, devPassword = ""))
+        }
+    }
+
+    /** A running lockout stays visible while typing; other errors clear once the user edits the field. */
+    private fun keepLockout(error: DevUnlockResult?): DevUnlockResult? =
+        error.takeIf { it is DevUnlockResult.LockedOut || it is DevUnlockResult.Unavailable }
 
     private companion object {
         const val MAX_PASSWORD = 128

@@ -43,7 +43,9 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Named
+import com.theriders.data.persistance.dataStore.devoptions.DeveloperOptionsStore
 import com.theriders.data.persistance.dataStore.explore.RideSearchPreferencesStore
+import com.theriders.domain.devoptions.repository.DeveloperOptionsRepository
 import com.theriders.domain.explore.repository.RideSearchPreferencesRepository
 import javax.inject.Singleton
 
@@ -223,6 +225,13 @@ class ApplicationKeys {
     @Provides
     @Singleton
     fun provideChatSocketClient(impl: ChatSocketClient.Impl): ChatSocketClient = impl
+
+    // ---------------------------------------------------------------- developer options (device flag)
+
+    @Provides
+    @Singleton
+    fun bindDeveloperOptionsRepository(impl: DeveloperOptionsStore): DeveloperOptionsRepository =
+        impl
 
     // ---------------------------------------------------------------- explore routes (device memory)
 

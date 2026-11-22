@@ -22,6 +22,7 @@ fun SettingsHost(
     onOpenNotifications: () -> Unit,
     onOpenEditProfile: () -> Unit,
     onSignedOut: () -> Unit,
+    onOpenDeveloperOptions: () -> Unit = {},
 ) {
     val viewModel: SettingsViewModel = hiltViewModel<SettingsViewModel.Impl>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -30,6 +31,7 @@ fun SettingsHost(
     val notifications by rememberUpdatedState(onOpenNotifications)
     val edit by rememberUpdatedState(onOpenEditProfile)
     val signedOut by rememberUpdatedState(onSignedOut)
+    val developerOptions by rememberUpdatedState(onOpenDeveloperOptions)
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
@@ -48,6 +50,11 @@ fun SettingsHost(
                     ).show()
                     signedOut()
                 }
+
+                SettingsEffect.OpenDeveloperOptions -> developerOptions()
+
+                is SettingsEffect.ShowMessage ->
+                    Toast.makeText(context, effect.messageRes, Toast.LENGTH_SHORT).show()
 
                 is SettingsEffect.ShowError ->
                     Toast.makeText(

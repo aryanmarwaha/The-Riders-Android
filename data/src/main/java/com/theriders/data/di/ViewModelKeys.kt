@@ -22,7 +22,9 @@ import com.theriders.data.repository.google.PlacesRepositoryImpl
 import com.theriders.data.repository.rides.RideCreationRepositoryImpl
 import com.theriders.data.repository.rides.RideDetailsRepositoryImpl
 import com.theriders.data.repository.rides.RideDraftRepositoryImpl
+import com.theriders.data.repository.devoptions.DebugInfoRepositoryImpl
 import com.theriders.data.repository.explore.RideSearchRepositoryImpl
+import com.theriders.domain.devoptions.repository.DebugInfoRepository
 import com.theriders.data.repository.rides.RideRepositoryImpl
 import com.theriders.domain.explore.repository.RideSearchRepository
 import com.theriders.data.repository.google.RoutesRepositoryImpl
@@ -92,6 +94,10 @@ class ViewModelKeys {
     @Provides
     @ViewModelScoped
     fun bindRideSearchRepository(impl: RideSearchRepositoryImpl): RideSearchRepository = impl
+
+    @Provides
+    @ViewModelScoped
+    fun bindDebugInfoRepository(impl: DebugInfoRepositoryImpl): DebugInfoRepository = impl
 
     // ---------------------------------------------------------------- create ride
 

@@ -10,6 +10,12 @@ val mapsApiKey: String =
     (localProperties.getProperty("GOOGLE_MAPS_API_KEY")
         ?: project.findProperty("GOOGLE_MAPS_API_KEY") as String? ?: "").trim()
 
+// Developer options password for release builds: only its hash, hex SHA-256 of "theriders-devopts:<password>"
+// (e.g. `printf 'theriders-devopts:%s' "$PW" | shasum -a 256`). Empty = developer options can't be unlocked.
+val devOptionsPasswordSha256: String =
+    (localProperties.getProperty("DEV_OPTIONS_PASSWORD_SHA256")
+        ?: project.findProperty("DEV_OPTIONS_PASSWORD_SHA256") as String? ?: "").trim().lowercase()
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -33,7 +39,7 @@ android {
         minSdk = 29
         targetSdk = 36
         versionCode = 1
-        versionName = "1.0"
+        versionName = "0.0.0-Alpha"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -47,6 +53,8 @@ android {
         // Google Maps SDK, Places (New) and Routes API. Set GOOGLE_MAPS_API_KEY in local.properties.
         buildConfigField("String", "GOOGLE_MAPS_API_KEY", "\"$mapsApiKey\"")
         manifestPlaceholders["mapsApiKey"] = mapsApiKey
+
+        buildConfigField("String", "DEV_OPTIONS_PASSWORD_SHA256", "\"$devOptionsPasswordSha256\"")
     }
 
     buildTypes {

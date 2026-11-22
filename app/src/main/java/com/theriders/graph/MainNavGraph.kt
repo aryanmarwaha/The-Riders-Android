@@ -16,6 +16,7 @@ import com.theriders.domain.notifications.model.NotificationDestination
 import com.theriders.ui.pages.exploreRides.ExploreRidesHost
 import com.theriders.ui.pages.login.LoginFlowHost
 import com.theriders.ui.pages.notifications.list.NotificationsHost
+import com.theriders.ui.pages.profile.developerOptions.DeveloperOptionsHost
 import com.theriders.ui.pages.profile.edit.EditProfileHost
 import com.theriders.ui.pages.profile.garage.GarageHost
 import com.theriders.ui.pages.profile.garageBike.GarageBikeHost
@@ -223,7 +224,13 @@ fun MainNavGraph(
                     }
                 },
                 onSignedOut = { navController.navigateToLoginClearingStack() },
+                onOpenDeveloperOptions = {
+                    navController.navigate(Routes.DeveloperOptions) { launchSingleTop = true }
+                },
             )
+        }
+        composable<Routes.DeveloperOptions> {
+            DeveloperOptionsHost(onClose = { navController.popBackStack() })
         }
         composable<Routes.NotificationSettings> {
             NotificationSettingsHost(onClose = { navController.popBackStack() })
