@@ -37,6 +37,9 @@ sealed interface ProfileMeIntent : ProfileMeAction {
     data object LoginClicked : ProfileMeIntent
     data object EditClicked : ProfileMeIntent
     data object SettingsClicked : ProfileMeIntent
+
+    /** Feedback needs a login; the feedback screen itself sends guests to login first. */
+    data object FeedbackClicked : ProfileMeIntent
     data object GarageClicked : ProfileMeIntent
     data class MyRidesClicked(val tab: MyRidesTab) : ProfileMeIntent
     data object StatsClicked : ProfileMeIntent
@@ -67,6 +70,7 @@ sealed interface ProfileMeEffect {
     data object OpenLogin : ProfileMeEffect
     data object OpenEdit : ProfileMeEffect
     data object OpenSettings : ProfileMeEffect
+    data object OpenFeedback : ProfileMeEffect
     data object OpenGarage : ProfileMeEffect
     data class OpenMyRides(val tab: MyRidesTab) : ProfileMeEffect
     data class OpenRider(val userId: String) : ProfileMeEffect

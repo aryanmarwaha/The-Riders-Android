@@ -22,7 +22,10 @@ import com.theriders.data.repository.google.PlacesRepositoryImpl
 import com.theriders.data.repository.rides.RideCreationRepositoryImpl
 import com.theriders.data.repository.rides.RideDetailsRepositoryImpl
 import com.theriders.data.repository.rides.RideDraftRepositoryImpl
+import com.theriders.data.remote.feedback.FeedbackApi
 import com.theriders.data.repository.devoptions.DebugInfoRepositoryImpl
+import com.theriders.data.repository.feedback.FeedbackRepositoryImpl
+import com.theriders.domain.feedback.repository.FeedbackRepository
 import com.theriders.data.repository.explore.RideSearchRepositoryImpl
 import com.theriders.domain.devoptions.repository.DebugInfoRepository
 import com.theriders.data.repository.rides.RideRepositoryImpl
@@ -98,6 +101,17 @@ class ViewModelKeys {
     @Provides
     @ViewModelScoped
     fun bindDebugInfoRepository(impl: DebugInfoRepositoryImpl): DebugInfoRepository = impl
+
+    // ---------------------------------------------------------------- feedback
+
+    @Provides
+    @ViewModelScoped
+    fun provideFeedbackApi(retrofit: Retrofit): FeedbackApi =
+        retrofit.create(FeedbackApi::class.java)
+
+    @Provides
+    @ViewModelScoped
+    fun bindFeedbackRepository(impl: FeedbackRepositoryImpl): FeedbackRepository = impl
 
     // ---------------------------------------------------------------- create ride
 

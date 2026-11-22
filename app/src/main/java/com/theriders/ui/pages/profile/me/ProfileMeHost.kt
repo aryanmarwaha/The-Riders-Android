@@ -24,6 +24,7 @@ fun ProfileMeHost(
     onOpenLogin: () -> Unit,
     onOpenEdit: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenFeedback: () -> Unit = {},
     onOpenGarage: () -> Unit,
     onOpenMyRides: (MyRidesTab) -> Unit,
     onOpenRider: (userId: String) -> Unit,
@@ -35,6 +36,7 @@ fun ProfileMeHost(
     val login by rememberUpdatedState(onOpenLogin)
     val edit by rememberUpdatedState(onOpenEdit)
     val settings by rememberUpdatedState(onOpenSettings)
+    val feedback by rememberUpdatedState(onOpenFeedback)
     val garage by rememberUpdatedState(onOpenGarage)
     val myRides by rememberUpdatedState(onOpenMyRides)
     val rider by rememberUpdatedState(onOpenRider)
@@ -48,6 +50,7 @@ fun ProfileMeHost(
                 ProfileMeEffect.OpenLogin -> login()
                 ProfileMeEffect.OpenEdit -> edit()
                 ProfileMeEffect.OpenSettings -> settings()
+                ProfileMeEffect.OpenFeedback -> feedback()
                 ProfileMeEffect.OpenGarage -> garage()
                 is ProfileMeEffect.OpenMyRides -> myRides(effect.tab)
                 is ProfileMeEffect.OpenRider -> rider(effect.userId)

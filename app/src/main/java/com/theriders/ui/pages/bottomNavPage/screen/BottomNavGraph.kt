@@ -87,6 +87,7 @@ fun ColumnScope.BottomNavGraph(
                 onOpenLogin = onOpenLogin,
                 onOpenEdit = { onNavigate(Routes.EditProfile) },
                 onOpenSettings = { onNavigate(Routes.Settings) },
+                onOpenFeedback = { onNavigate(Routes.Feedback) },
                 onOpenGarage = { onNavigate(Routes.Garage) },
                 onOpenMyRides = { tab -> onNavigate(MyRides(tab.name)) },
                 onOpenRider = { userId -> onNavigate(RiderProfile(userId)) },

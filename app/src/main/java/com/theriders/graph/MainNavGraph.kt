@@ -18,6 +18,7 @@ import com.theriders.ui.pages.login.LoginFlowHost
 import com.theriders.ui.pages.notifications.list.NotificationsHost
 import com.theriders.ui.pages.profile.developerOptions.DeveloperOptionsHost
 import com.theriders.ui.pages.profile.edit.EditProfileHost
+import com.theriders.ui.pages.profile.feedback.FeedbackHost
 import com.theriders.ui.pages.profile.garage.GarageHost
 import com.theriders.ui.pages.profile.garageBike.GarageBikeHost
 import com.theriders.ui.pages.profile.myRides.MyRidesHost
@@ -227,6 +228,12 @@ fun MainNavGraph(
                 onOpenDeveloperOptions = {
                     navController.navigate(Routes.DeveloperOptions) { launchSingleTop = true }
                 },
+            )
+        }
+        composable<Routes.Feedback> {
+            FeedbackHost(
+                onClose = { navController.popBackStack() },
+                onOpenLogin = { navController.navigate(Routes.Login) { launchSingleTop = true } },
             )
         }
         composable<Routes.DeveloperOptions> {

@@ -33,6 +33,12 @@ class ProfileMeReducer @Inject constructor() :
                 state,
                 effects = listOf(ProfileMeEffect.OpenSettings)
             )
+
+            // Everyone: the feedback screen sends guests to login first.
+            ProfileMeIntent.FeedbackClicked -> MeReduction(
+                state,
+                effects = listOf(ProfileMeEffect.OpenFeedback)
+            )
             ProfileMeIntent.GarageClicked -> memberOnly(state, ProfileMeEffect.OpenGarage)
             is ProfileMeIntent.MyRidesClicked -> memberOnly(
                 state,

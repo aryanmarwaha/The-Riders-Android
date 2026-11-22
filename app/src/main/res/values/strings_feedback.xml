@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_title">Feedback</string>
+    <string name="feedback_entry">Feedback</string>
+    <string name="feedback_entry_hint">Rate the app, report a bug, suggest an idea</string>
+
+    <string name="feedback_rate_title">Rate The Riders</string>
+    <string name="feedback_rate_body">How\'s the app working for you?</string>
+    <plurals name="feedback_star_cd">
+        <item quantity="one">%d star</item>
+        <item quantity="other">%d stars</item>
+    </plurals>
+    <string name="feedback_star_1">Not great</string>
+    <string name="feedback_star_2">Could be better</string>
+    <string name="feedback_star_3">It\'s okay</string>
+    <string name="feedback_star_4">Really good</string>
+    <string name="feedback_star_5">Love it!</string>
+    <string name="feedback_rate_comment">Anything to add? (optional)</string>
+    <string name="feedback_rate_save">Save rating</string>
+    <string name="feedback_rate_update">Update rating</string>
+    <string name="feedback_rate_saved">Thanks for rating The Riders!</string>
+    <string name="feedback_rated_on">You rated it on %1$s</string>
+
+    <string name="feedback_write_title">Tell the developers</string>
+    <string name="feedback_type_bug">Report a bug</string>
+    <string name="feedback_type_suggestion">Share a suggestion</string>
+    <string name="feedback_bug_hint">What happened, and what did you expect? Steps help a lot.</string>
+    <string name="feedback_suggestion_hint">What would make The Riders better for you?</string>
+    <string name="feedback_message_label">Your message</string>
+    <string name="feedback_message_too_short">At least %1$d characters</string>
+    <string name="feedback_device_note">Your app version and phone model are sent along to help reproduce bugs.</string>
+    <string name="feedback_send">Send</string>
+    <string name="feedback_bug_sent">Thanks! Bug report sent.</string>
+    <string name="feedback_suggestion_sent">Thanks! Suggestion sent.</string>
+
+    <string name="feedback_contact_title">Contact the developer</string>
+    <string name="feedback_contact_body">Say hi or talk about the app on LinkedIn</string>
+    <string name="feedback_no_browser">No app can open this link.</string>
+
+    <string name="feedback_load_failed">Couldn\'t load your rating</string>
+    <string name="feedback_retry">Retry</string>
+    <string name="feedback_limit">You\'ve sent a lot of feedback today. Try again tomorrow.</string>
+</resources>

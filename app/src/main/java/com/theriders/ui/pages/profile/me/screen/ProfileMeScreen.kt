@@ -153,6 +153,12 @@ private fun GuestContent(onIntent: (ProfileMeIntent) -> Unit) {
                 onClick = { onIntent(ProfileMeIntent.SettingsClicked) },
                 icon = R.drawable.ic_settings,
             )
+            CardDivider()
+            NavRow(
+                stringResource(R.string.feedback_entry),
+                onClick = { onIntent(ProfileMeIntent.FeedbackClicked) },
+                icon = R.drawable.ic_star,
+            )
         }
     }
 }
@@ -238,6 +244,12 @@ private fun MemberContent(
                 stringResource(R.string.profile_account_settings),
                 onClick = { onIntent(ProfileMeIntent.SettingsClicked) },
                 icon = R.drawable.ic_settings,
+            )
+            CardDivider()
+            NavRow(
+                stringResource(R.string.feedback_entry),
+                onClick = { onIntent(ProfileMeIntent.FeedbackClicked) },
+                icon = R.drawable.ic_star,
             )
         }
         ProfileFormat.memberSince(profile?.memberSince, resources, locale)?.let {

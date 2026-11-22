@@ -47,6 +47,10 @@ sealed interface Routes {
     @Serializable
     data class MyRides(val tab: String = "UPCOMING") : Routes
 
+    /** App feedback: rating, bug report / suggestion, developer contact. Opens login first for guests. */
+    @Serializable
+    data object Feedback : Routes
+
     /** Hidden developer options (auth / FCM tokens, build info); reached from Settings once available. */
     @Serializable
     data object DeveloperOptions : Routes
